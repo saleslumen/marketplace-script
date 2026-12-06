@@ -53,6 +53,15 @@ const readServiceProvider = (input, required) => {
   if (input.serviceProvider !== "GOOGLE" && input.serviceProvider !== "MICROSOFT") throw new Error("ZAPMAIL_INVALID_INPUT: serviceProvider must be GOOGLE or MICROSOFT");
   return input.serviceProvider;
 };
+const readZapboxServiceProvider = (input, required) => {
+  const missing = !Object.prototype.hasOwnProperty.call(input, "serviceProvider") || input.serviceProvider === undefined || input.serviceProvider === null || input.serviceProvider === "";
+  if (missing) {
+    if (required) throw new Error("ZAPMAIL_INVALID_INPUT: serviceProvider must be GMAIL or OUTLOOK");
+    return "";
+  }
+  if (input.serviceProvider !== "GMAIL" && input.serviceProvider !== "OUTLOOK") throw new Error("ZAPMAIL_INVALID_INPUT: serviceProvider must be GMAIL or OUTLOOK");
+  return input.serviceProvider;
+};
 const readHeader = (input, key, required) => {
   const missing = !Object.prototype.hasOwnProperty.call(input, key) || input[key] === undefined || input[key] === null || input[key] === "";
   if (missing) {
@@ -66,6 +75,15 @@ const readHeader = (input, key, required) => {
     return "";
   }
   return value;
+};
+const readWorkspaceIds = (input) => {
+  if (Object.prototype.hasOwnProperty.call(input, "workspaceIds") && input.workspaceIds !== undefined && input.workspaceIds !== null && input.workspaceIds !== "") {
+    if (typeof input.workspaceIds !== "string") throw new Error("ZAPMAIL_INVALID_INPUT: workspaceIds must be a string");
+    const value = input.workspaceIds.trim();
+    if (!value) throw new Error("ZAPMAIL_INVALID_INPUT: workspaceIds must be a string");
+    return value;
+  }
+  return "";
 };
 const omit = (input, keys) => {
   const body = {};
@@ -97,6 +115,18 @@ const queryString = (input, keys) => {
   return parts.length ? `?${parts.join("&")}` : "";
 };
 const withQuery = (path, input, keys) => `${path}${queryString(input, keys)}`;
+const withZapboxQuery = (path, input, keys) => {
+  const query = {};
+  keys.forEach((key) => {
+    if (Object.prototype.hasOwnProperty.call(input, key)) query[key] = input[key];
+  });
+  const workspaceIds = readWorkspaceIds(input);
+  if (workspaceIds) query.workspaceIds = workspaceIds;
+  const serviceProvider = readZapboxServiceProvider(input, false);
+  if (serviceProvider) query.serviceProvider = serviceProvider;
+  return withQuery(path, query, Object.keys(query));
+};
+const requestMetaKeys = () => ["serviceProvider", "x-workspace-key", "workspaceIds"];
 const redact = (value, apiKey) => (apiKey ? String(value).split(apiKey).join("[redacted]") : String(value));
 const failureMessage = (text, apiKey) => {
   const raw = typeof text === "string" ? text.trim() : "";
@@ -118,8 +148,6 @@ const zapmailRequest = async (path, method, options) => {
   const request = options || {};
   const headers = { "x-auth-zapmail": apiKey, Accept: "application/json" };
   if (request.workspaceKey) headers["x-workspace-key"] = request.workspaceKey;
-  if (request.workspaceId) headers["x-workspace-id"] = request.workspaceId;
-  if (request.serviceProvider) headers["x-service-provider"] = request.serviceProvider;
   const fetchOptions = { method, headers, muteHttpExceptions: true };
   if (request.body !== undefined && !emptyBody(request.body)) {
     headers["Content-Type"] = "application/json";
@@ -129,7 +157,7 @@ const zapmailRequest = async (path, method, options) => {
   const status = response.getResponseCode();
   const text = response.getContentText();
   if (status < 200 || status >= 300) throw new Error(`ZAPMAIL_REQUEST_FAILED: ${status} ${failureMessage(text, apiKey)}`);
-  if (!String(text || "").trim()) return {};
+  if (!String(text || "").trim()) return undefined;
   try {
     return JSON.parse(text);
   } catch (_error) {

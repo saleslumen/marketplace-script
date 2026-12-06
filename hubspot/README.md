@@ -2,13 +2,13 @@
 
 HubSpot CRM objects, associations, properties, pipelines, owners, schemas, imports, exports, and search for a Saleslumen Marketplace app. Each operation is one HubSpot endpoint and returns the HubSpot response body. `http.js` is shared request code.
 
-`objectType` is the HubSpot object type path, such as `contacts` or `0-1`. An empty 2xx body is returned as `{}`. Custom object records use the objects operations. Schema associations are `associatedObjects` on create and `includeAssociationDefinitions` on read.
+`objectType` is the HubSpot object type path, such as `contacts` or `0-1`. An empty 2xx body returns no value. Custom object records use the objects operations. Schema associations are `associatedObjects` on create and `includeAssociationDefinitions` on read.
 
 ## Connection
 
 The connection kind is `API_KEY`. The connection key is `hubspot`. The display label is `HubSpot`. Authorization mode is `USER`, and the connection is required.
 
-Paste the HubSpot private app access token from Settings, Integrations, Private Apps. The app sends it to HubSpot as a bearer token. The app calls `https://api.hubapi.com`.
+Paste a HubSpot Service Key. Create one in HubSpot under Development → Keys → Service Keys and grant it the scopes required by the operations you use. The app sends it to HubSpot as a bearer token. The app calls `https://api.hubapi.com`.
 
 ## Configuration
 
@@ -111,3 +111,5 @@ When `apiVersion` is omitted, the operations use the API version built into the 
 `startExport` also sends `listId` for a LIST export and `publicCrmSearchRequest` for a VIEW export when those fields are present.
 
 The JSDoc on each function is the parameter and error contract.
+
+HubSpot disabled creation of new legacy private apps in 2026. Service Keys are the supported credential for direct REST API integrations and use the same bearer-token request header. See [Make API requests using a service key](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys).

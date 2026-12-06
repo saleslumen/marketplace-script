@@ -71,7 +71,7 @@ test("every operation returns the vendor body on the documented route", async ()
   const vendor = { data: { marker: "vendor" }, meta: { request_id: "req_1" } };
   const { api, calls, apiKeyReads } = loadScript({ handler: () => ({ status: 200, body: vendor }) });
   const operations = [
-    ["health", "GET", "/v2/health"],
+    ["health", "GET", "/v1/health"],
     ["getRateLimitStatus", "GET", "/v2/workspaces/7/rate-limit", ws],
     ["getBulkEmailAccountStatus", "POST", "/v2/workspaces/7/accounts/bulk-status", { ...ws, accountIds: [9] }],
     ["bulkUpdateAccountTags", "POST", "/v2/workspaces/7/accounts/bulk/tags", { ...ws, ids: [9] }],
@@ -173,6 +173,7 @@ test("requests send documented query names and body fields", async () => {
     esp: "custom",
     domain: "example.com",
     outreachReadiness: ["ready"],
+    scheduledToday: true,
   });
   const listed = parseUrl(lastCall(calls).url);
   assert.equal(listed.params.page, "2");
@@ -186,6 +187,7 @@ test("requests send documented query names and body fields", async () => {
   assert.equal(listed.params.esp, "custom");
   assert.equal(listed.params.domain, "example.com");
   assert.equal(listed.params.outreachReadiness, "ready");
+  assert.equal(listed.params.scheduledToday, "true");
   assert.equal(lastCall(calls).payload, undefined);
   await api.connectEmailAccount({
     workspaceId: 7,
@@ -238,16 +240,15 @@ test("requests send documented query names and body fields", async () => {
   await api.updateWarmupSettings({
     workspaceId: 7,
     id: 9,
-    strategy: "progressive",
     warmupMaxLimit: 30,
     timezone: "UTC",
-    templateCollectionId: null,
+    templateLabelIds: [12, 34],
     schedule: [{ dayOfWeek: 0, slotIndex: 0, weight: 100, enabled: true, startTime: "09:00", endTime: "17:00" }],
   });
   assert.deepEqual(lastCall(calls).payload, {
     warmupMaxLimit: 30,
     timezone: "UTC",
-    templateCollectionId: null,
+    templateLabelIds: [12, 34],
     schedule: [{ dayOfWeek: 0, slotIndex: 0, weight: 100, enabled: true, startTime: "09:00", endTime: "17:00" }],
   });
   await api.getAccountStats({ workspaceId: 7, id: 9, days: 30 });

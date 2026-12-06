@@ -1,8 +1,8 @@
 /**
- * @description Send Email. POST /v2/onebox/send-email.
+ * @description Send Zapbox email. POST /v3/onebox/send-email.
  * @param {Object} input
- * @param {string} [input.x-workspace-id]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.workspaceIds]
+ * @param {string} [input.serviceProvider] GMAIL or OUTLOOK
  * @param {string} input.account
  * @param {string} input.to
  * @param {string} input.subject
@@ -17,12 +17,13 @@
  */
 async function sendEmail(input) {
   const req = inputObject(input);
-  const serviceProvider = readServiceProvider(req, false);
-  const workspaceId = readHeader(req, "x-workspace-id", false);
+  readZapboxServiceProvider(req, false);
+  readWorkspaceIds(req);
   requireField(req, "account", "string");
   requireField(req, "to", "string");
   requireField(req, "subject", "string");
   requireField(req, "body", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/onebox/send-email", "POST", { serviceProvider, workspaceId, body });
+  const path = withZapboxQuery("/v3/onebox/send-email", req, []);
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest(path, "POST", { body });
 }

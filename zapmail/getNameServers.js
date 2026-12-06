@@ -1,5 +1,5 @@
 /**
- * @description Deprecated. Get Name servers to connect domain. POST /v2/domains/name-servers.
+ * @description Deprecated. Get Name servers to connect domain. POST /v3/domains/name-servers.
  * @param {Object} input
  * @param {string} [input.domainName]
  * @param {boolean} [input.maskForwarding]
@@ -9,6 +9,6 @@
  */
 async function getNameServers(input) {
   const req = inputObject(input);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/name-servers", "POST", { body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/name-servers", "POST", { body });
 }

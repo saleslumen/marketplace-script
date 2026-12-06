@@ -1,5 +1,5 @@
 /**
- * @description Create Domain Tags. POST /v2/domains/tags.
+ * @description Create Domain Tags. POST /v3/domains/tags.
  * @param {Array<{name: string, tagColor: string}>} input
  * @param {string} [input.x-workspace-key]
  * @returns {Object|string} Zapmail response body
@@ -9,5 +9,5 @@
 async function createDomainTags(input) {
   if (!Array.isArray(input)) throw new Error("ZAPMAIL_INVALID_INPUT: request body must be an array");
   const workspaceKey = readHeader(input, "x-workspace-key", false);
-  return zapmailRequest("/v2/domains/tags", "POST", { workspaceKey, body: input });
+  return zapmailRequest("/v3/domains/tags", "POST", { workspaceKey, body: input });
 }

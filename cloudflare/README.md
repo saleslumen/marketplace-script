@@ -2,7 +2,7 @@
 
 Cloudflare Zones and DNS operations for a Saleslumen Marketplace app. Each operation is one Cloudflare API call. `http.js` is shared request code.
 
-The function returns the Cloudflare response body unchanged. JSON calls return the `{ success, errors, messages, result, result_info }` envelope. Export returns the BIND zone file as text.
+The function returns the Cloudflare response body unchanged. An empty JSON body returns no value. JSON calls return the `{ success, errors, messages, result, result_info }` envelope. Export returns the BIND zone file as text.
 
 Input keys are the documented path, query, and body parameter names. Nested query objects are sent with dotted keys, for example `account.id` and `name.exact`.
 
@@ -22,9 +22,9 @@ Covered:
 
 - Zones: list, details, create, edit, delete, and rerun the activation check.
 - Zone settings: get all, get one, edit one, and edit multiple. The DNS-relevant setting id is `cname_flattening`. Cloudflare documents that setting as deprecated in favor of `flatten_all_cnames` on DNS settings. These endpoints are the generic zone settings API, so `setting_id` is not limited to `cname_flattening`.
-- DNS records: list, details, create, update, overwrite, delete, batch, export, import, scan, trigger scan, review scanned records, and list scanned records. Scan (`POST /dns_records/scan`) is documented as deprecated in favor of trigger and review.
+- DNS records: list (including `cursor` and `prev_cursor` pagination), details, create, update, overwrite, delete, batch, export, import, scan, trigger scan, review scanned records (`rejects` is a list of record IDs), and list scanned records. Scan (`POST /dns_records/scan`) is documented as deprecated in favor of trigger and review.
 - DNSSEC: details, edit status, delete, and list zone signing keys.
-- DNS settings: show and update for a zone, show and update for an account, and internal DNS views.
+- DNS settings: show and update for a zone, show and update for an account, and internal DNS views (list supports the documented query filters).
 
 Omitted from the Zones and DNS products: DNS analytics, secondary DNS, DNS record usage, zone subscriptions, holds, custom nameservers, plans, rate plans, entitlements, environments, observability, and the NEL and transformations setting routes.
 

@@ -1,6 +1,6 @@
 # Apollo
 
-Apollo API. Each operation is one function and returns the Apollo response body. `http.js` is shared request code.
+Apollo API. Each operation is one function and returns the Apollo response body. An empty body returns no value. `http.js` is shared request code.
 
 ## Connection
 
@@ -16,11 +16,11 @@ This app has no installation settings.
 
 | Operation | What it does |
 | --- | --- |
-| `searchPeople` | People API search. POST `/mixed_people/api_search`. https://docs.apollo.io/reference/people-api-search |
+| `searchPeople` | People API search. POST `/mixed_people/api_search`. Query filters match the Apollo OpenAPI parameter set. https://docs.apollo.io/reference/people-api-search |
 | `enrichPerson` | People enrichment. POST `/people/match`. https://docs.apollo.io/reference/people-enrichment |
 | `bulkEnrichPeople` | Bulk people enrichment. POST `/people/bulk_match`. https://docs.apollo.io/reference/bulk-people-enrichment |
 | `getPerson` | Get complete person info. GET `/people/{id}`. https://docs.apollo.io/reference/get-complete-person-info |
-| `searchOrganizations` | Organization search. POST `/mixed_companies/search`. https://docs.apollo.io/reference/organization-search |
+| `searchOrganizations` | Organization search. POST `/mixed_companies/search`. Query filters match the Apollo OpenAPI parameter set. https://docs.apollo.io/reference/organization-search |
 | `enrichOrganization` | Organization enrichment. GET `/organizations/enrich`. https://docs.apollo.io/reference/organization-enrichment |
 | `bulkEnrichOrganizations` | Bulk organization enrichment. POST `/organizations/bulk_enrich`. https://docs.apollo.io/reference/bulk-organization-enrichment |
 | `getOrganization` | Get complete organization info. GET `/organizations/{id}`. https://docs.apollo.io/reference/get-complete-organization-info |
@@ -81,7 +81,7 @@ This app has no installation settings.
 | `exportConversations` | Export conversations. POST `/conversations/export`. https://docs.apollo.io/reference/export-conversations |
 | `getConversationExport` | Get conversations export. GET `/conversations/export/{id}`. https://docs.apollo.io/reference/get-conversations-export |
 | `createDeal` | Create deal. POST `/opportunities`. https://docs.apollo.io/reference/create-deal |
-| `listDeals` | List all deals. GET `/opportunities/search`. https://docs.apollo.io/reference/list-all-deals |
+| `listDeals` | List all deals. GET `/opportunities/search`. Query filters match the Apollo OpenAPI parameter set. https://docs.apollo.io/reference/list-all-deals |
 | `getDeal` | View deal. GET `/opportunities/{opportunity_id}`. https://docs.apollo.io/reference/view-deal |
 | `updateDeal` | Update deal. PATCH `/opportunities/{opportunity_id}`. https://docs.apollo.io/reference/update-deal |
 | `listDealStages` | List deal stages. GET `/opportunity_stages`. https://docs.apollo.io/reference/list-deal-stages |
@@ -92,7 +92,7 @@ This app has no installation settings.
 | `listCustomFields` | Get a list of all custom fields. GET `/typed_custom_fields`. https://docs.apollo.io/reference/get-a-list-of-all-custom-fields |
 | `listUsers` | Get a list of users. GET `/users/search`. https://docs.apollo.io/reference/get-a-list-of-users |
 | `getCurrentUser` | Get current user profile. GET `/users/api_profile`. https://docs.apollo.io/reference/get-current-user-profile |
-| `getApiUsageStats` | View API usage stats and rate limits. POST `/usage_stats/api_usage_stats`. https://docs.apollo.io/reference/view-api-usage-stats |
+| `getApiUsageStats` | View API usage stats and rate limits. POST `/usage_stats/api_usage_stats`. Optional query `endpoints[]`. https://docs.apollo.io/reference/view-api-usage-stats |
 | `getCreditUsageStats` | View credit usage stats. POST `/usage_stats/credit_usage_stats`. https://docs.apollo.io/reference/view-credit-usage-stats |
 | `pollWebhookResult` | Poll webhook result. GET `/webhook_result/{request_id}`. `request_id` is a decimal string. https://docs.apollo.io/reference/poll-webhook-result |
 | `queryReport` | Query analytics report. POST `/reports/sync_report`. https://docs.apollo.io/reference/sync-report |

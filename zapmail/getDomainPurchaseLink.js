@@ -1,8 +1,8 @@
 /**
- * @description Get domains purchase payment link. POST /v2/domains/buy.
+ * @description Get domains purchase payment link. POST /v3/domains/buy.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domains
  * @param {boolean} input.useWallet
  * @param {boolean} input.enableDnsShield
@@ -17,6 +17,6 @@ async function getDomainPurchaseLink(input) {
   requireField(req, "domains", "array");
   requireField(req, "useWallet", "boolean");
   requireField(req, "enableDnsShield", "boolean");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/buy", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/buy", "POST", { serviceProvider, workspaceKey, body });
 }

@@ -1,8 +1,8 @@
 /**
- * @description Remove Tags From Domains. POST /v2/domains/tags/remove.
+ * @description Remove Tags From Domains. POST /v3/domains/tags/remove.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.tagIds
  * @param {Array} input.domainIds
  * @param {string} input.contains
@@ -19,6 +19,6 @@ async function removeDomainTags(input) {
   requireField(req, "domainIds", "array");
   requireField(req, "contains", "string");
   requireField(req, "status", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/tags/remove", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/tags/remove", "POST", { serviceProvider, workspaceKey, body });
 }

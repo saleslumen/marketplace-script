@@ -27,8 +27,7 @@
         "campaigns.sequences.read",
         "campaigns.sequences.write",
         "campaigns.suppressions.read",
-        "campaigns.suppressions.write",
-        "campaigns.tasks.read"
+        "campaigns.suppressions.write"
       ],
       "storage": [],
       "externalDomains": []

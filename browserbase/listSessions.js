@@ -1,7 +1,7 @@
 /**
  * @description List sessions. GET /v1/sessions.
  * @param {Object} [input]
- * @param {"PENDING"|"RUNNING"|"ERROR"|"TIMED_OUT"|"COMPLETED"} [input.status]
+ * @param {string} [input.status]
  * @param {string} [input.q] - User metadata query
  * @returns {Object[]} sessions
  * @throws {Error} BROWSERBASE_REQUEST_FAILED when input is invalid or Browserbase rejects the request

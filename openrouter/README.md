@@ -1,12 +1,14 @@
 # OpenRouter
 
-OpenRouter API. Each operation is one function and returns the OpenRouter response body. `http.js` is shared request code.
+OpenRouter API. Each operation is one function; `http.js` is shared request code. Native operations return OpenRouter's response body unchanged. `agentGenerate` separately adapts the native Chat Completions tool call to Script's Agent model-turn contract.
 
 ## Connection
 
 The connection kind is `API_KEY`. The connection key is `openrouter`. The display label is `OpenRouter`. Authorization mode is `USER`, and the connection is required.
 
 Paste the OpenRouter API key. The app sends it as a bearer token. Calls use `https://openrouter.ai/api/v1`. `submitDecisionsRequest` uses `https://openrouter.ai/api/alpha/decisions`.
+
+`getCredits` requires an OpenRouter management key, which cannot be used for inference. Connect one separately as the optional `openrouterManagement` connection to use that operation.
 
 ## Configuration
 
@@ -17,6 +19,7 @@ This app has no installation settings.
 | Operation | What it does |
 | --- | --- |
 | `chatCompletions` | Create a chat completion. POST /api/v1/chat/completions. `stream: true` is rejected. |
+| `agentGenerate` | Create one non-streaming Chat Completions response for an Agent turn using the connected user API key. Requires exactly one returned model ID, prevents provider fallback, and maps one native function tool call and usage into Script's Agent model-turn contract. |
 | `createMessages` | Create a message. POST /api/v1/messages. `stream: true` is rejected. |
 | `createResponses` | Create a response. POST /api/v1/responses. `stream: true` is rejected. |
 | `createEmbeddings` | Submit an embedding request. POST /api/v1/embeddings. |
@@ -41,7 +44,7 @@ This app has no installation settings.
 | `listEndpointsZdr` | Preview the impact of ZDR on the available endpoints. GET /api/v1/endpoints/zdr. |
 | `getGeneration` | Get request & usage metadata for a generation. GET /api/v1/generation. |
 | `listGenerationContent` | Get stored prompt, completion, and error content for a generation. GET /api/v1/generation/content. |
-| `getCredits` | Get remaining credits. GET /api/v1/credits. OpenRouter documents this operation as requiring a management key. This app sends the connected API key. |
+| `getCredits` | Get remaining credits. GET /api/v1/credits. Uses the optional `openrouterManagement` connection. |
 | `getCurrentKey` | Get current API key. GET /api/v1/key. |
 | `listProviders` | List all providers. GET /api/v1/providers. |
 | `copyVaultSecretsToIntern` | Copy workspace secrets to an intern. POST /api/v1/vault/interns/{internId}/secrets/copy. |
@@ -55,8 +58,8 @@ This app has no installation settings.
 | `deleteBatch` | Delete a batch. DELETE /api/v1/batches/{id}. |
 | `deleteFile` | Delete a file. DELETE /api/v1/files/{file_id}. |
 | `deleteIntern` | Delete an intern. DELETE /api/v1/interns/{internId}. |
-| `deleteInternVaultSecret` | Delete an intern secret. DELETE /api/v1/vault/interns/{internId}/secrets/{name}. An empty success body is returned as {}. |
-| `deleteVaultSecret` | Delete a workspace secret. DELETE /api/v1/vault/secrets/{name}. An empty success body is returned as {}. |
+| `deleteInternVaultSecret` | Delete an intern secret. DELETE /api/v1/vault/interns/{internId}/secrets/{name}. An empty success body returns no value. |
+| `deleteVaultSecret` | Delete a workspace secret. DELETE /api/v1/vault/secrets/{name}. An empty success body returns no value. |
 | `downloadContainerFileContent` | Download container file content. GET /api/v1/containers/{container_id}/files/{file_id}/content. The success body is response text. |
 | `downloadFileContent` | Download file content. GET /api/v1/files/{file_id}/content. The success body is response text. |
 | `exchangeAuthCodeForAPIKey` | Exchange authorization code for API key. POST /api/v1/auth/keys. |
@@ -94,9 +97,9 @@ The JSDoc on each function names the documented parameters. Path, query, and hea
 
 ## Errors
 
-Invalid input throws `OPENROUTER_INVALID_INPUT: <reason>`. A non-2xx OpenRouter response throws `OPENROUTER_REQUEST_FAILED: <status> <message>`. The API key is not included in either error.
+Invalid native-operation input throws `OPENROUTER_INVALID_INPUT: <reason>`. A non-2xx OpenRouter response throws `OPENROUTER_REQUEST_FAILED: <status> <message>`. The API key is not included in errors. `agentGenerate` maps provider outcomes to `MODEL_UNSUPPORTED`, `MODEL_REJECTED`, `MODEL_PROTOCOL_INVALID`, or `MODEL_OUTCOME_UNCERTAIN` for the Script Agent boundary and adapts one native tool call and its JSON arguments and usage into Script's Agent model-turn contract. Native operations return successful provider bodies unchanged.
 
-A JSON success body is parsed and returned. Any other success body is returned as response text. An empty success body is returned as `{}`.
+A JSON success body is parsed and returned. Any other success body is returned as response text. An empty success body returns no value.
 
 ## Streaming
 
@@ -108,7 +111,7 @@ A JSON success body is parsed and returned. Any other success body is returned a
 
 A standard API key does not call management-key operations: activity, analytics, BYOK, generation feedback, guardrails, API key management other than `getCurrentKey`, observability, organization members, SCIM, and workspaces. `POST /credits/coinbase` is removed. The current API reference has no `POST /completions` text-completions operation.
 
-`getCredits` sends the connected API key. OpenRouter's page says that operation requires a management key.
+`getCredits` uses the separate management key because OpenRouter documents that endpoint as management-key-only. Management keys cannot call inference endpoints.
 
 ## API reference
 

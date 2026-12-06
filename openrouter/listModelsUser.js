@@ -4,6 +4,7 @@
  * @param {number|null} [input.offset]
  * @param {number} [input.limit]
  * @param {string} [input.output_modalities]
+ * @param {string} [input.sort]
  * @returns {Object} OpenRouter response body
  * @throws {Error} OPENROUTER_INVALID_INPUT: <reason>
  * @throws {Error} OPENROUTER_REQUEST_FAILED: <status> <message>
@@ -26,6 +27,10 @@ async function listModelsUser(input) {
     },
     {
       "name": "output_modalities",
+      "type": "string"
+    },
+    {
+      "name": "sort",
       "type": "string"
     }
   ]

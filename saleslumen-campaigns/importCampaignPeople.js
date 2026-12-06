@@ -6,7 +6,7 @@
  * @param {string} input.body.request_id Idempotency request id.
  * @param {Object[]} [input.body.rows] Person rows with email_address and variables.
  * @param {string} [input.body.csv] CSV body.
- * @returns {Object} Task.
+ * @returns {Object} ImportOperation.
  * @throws {Error} The Campaigns service returned status 400 or higher.
  */
 async function importCampaignPeople(input) {

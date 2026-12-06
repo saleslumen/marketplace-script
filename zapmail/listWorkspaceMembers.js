@@ -1,5 +1,5 @@
 /**
- * @description List all workspace members. GET /v2/workspaces/members.
+ * @description List all workspace members. GET /v3/workspaces/members.
  * @param {Object} input
  * @param {string} input.limit
  * @param {string} input.page
@@ -13,5 +13,5 @@ async function listWorkspaceMembers(input) {
   requireField(req, "limit", "string");
   requireField(req, "page", "string");
   const workspaceKey = readHeader(req, "x-workspace-key", true);
-  return zapmailRequest(withQuery("/v2/workspaces/members", req, ["limit", "page"]), "GET", { workspaceKey });
+  return zapmailRequest(withQuery("/v3/workspaces/members", req, ["limit", "page"]), "GET", { workspaceKey });
 }

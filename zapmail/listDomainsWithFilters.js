@@ -1,5 +1,5 @@
 /**
- * @description Retrieve All Domains (With filters). POST /v2/domains.
+ * @description Retrieve All Domains (With filters). POST /v3/domains.
  * @param {Object} input
  * @param {string} [input.status]
  * @param {string} [input.contains]
@@ -11,6 +11,7 @@
  */
 async function listDomainsWithFilters(input) {
   const req = inputObject(input);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains", "POST", { body });
+  const workspaceKey = readHeader(req, "x-workspace-key", false);
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest("/v3/domains", "POST", { workspaceKey, body });
 }

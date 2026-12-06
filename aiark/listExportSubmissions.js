@@ -1,7 +1,7 @@
 /**
  * @description List export submissions. GET /v1/people/export/submissions.
  * @param {Object} input
- * @param {"PENDING"|"SETTLED"} [input.state]
+ * @param {string} [input.state] - "PENDING" or "SETTLED".
  * @param {boolean} [input.fullyRefunded]
  * @param {number} [input.page] - Zero-based page.
  * @param {number} [input.size] - Integer from 1 to 100.

@@ -1,8 +1,8 @@
 /**
- * @description Export mailboxes. POST /v2/exports/mailboxes.
+ * @description Export mailboxes. POST /v3/exports/mailboxes.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.apps
  * @param {Array} input.ids
  * @param {Array} input.excludeIds
@@ -24,6 +24,6 @@ async function exportMailboxes(input) {
   requireField(req, "tagIds", "array");
   requireField(req, "status", "string");
   requireField(req, "contains", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/exports/mailboxes", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/exports/mailboxes", "POST", { serviceProvider, workspaceKey, body });
 }

@@ -1,5 +1,5 @@
 /**
- * @description Retrieve Domain Health Score. GET /v2/domains/health-score.
+ * @description Retrieve Domain Health Score. GET /v3/domains/health-score.
  * @param {Object} input
  * @param {string} [input.domainId]
  * @param {string} [input.x-workspace-key]
@@ -10,5 +10,5 @@
 async function getDomainHealthScore(input) {
   const req = inputObject(input);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  return zapmailRequest(withQuery("/v2/domains/health-score", req, ["domainId"]), "GET", { workspaceKey });
+  return zapmailRequest(withQuery("/v3/domains/health-score", req, ["domainId"]), "GET", { workspaceKey });
 }

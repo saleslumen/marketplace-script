@@ -1,8 +1,8 @@
 /**
- * @description Delete Label. POST /v2/onebox/delete-label.
+ * @description Delete Zapbox label. POST /v3/onebox/delete-label.
  * @param {Object} input
- * @param {string} [input.x-workspace-id]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.workspaceIds]
+ * @param {string} [input.serviceProvider] GMAIL or OUTLOOK
  * @param {string} input.account
  * @param {string} input.labelName
  * @returns {Object|string} Zapmail response body
@@ -11,10 +11,11 @@
  */
 async function deleteLabel(input) {
   const req = inputObject(input);
-  const serviceProvider = readServiceProvider(req, false);
-  const workspaceId = readHeader(req, "x-workspace-id", false);
+  readZapboxServiceProvider(req, false);
+  readWorkspaceIds(req);
   requireField(req, "account", "string");
   requireField(req, "labelName", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/onebox/delete-label", "POST", { serviceProvider, workspaceId, body });
+  const path = withZapboxQuery("/v3/onebox/delete-label", req, []);
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest(path, "POST", { body });
 }

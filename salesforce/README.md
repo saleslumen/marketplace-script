@@ -2,7 +2,7 @@
 
 Salesforce REST API. Each operation is one documented endpoint and returns the Salesforce response body. `http.js` is shared request code.
 
-An empty 2xx body is returned as `{}`. A non-JSON 2xx body is returned as the response text.
+An empty 2xx body returns no value. A non-JSON 2xx body is returned as the response text.
 
 ## Connection
 
@@ -12,7 +12,7 @@ Connect the Salesforce user this app calls. The installation supplies the instan
 
 Scopes:
 
-- `full`
+- `api`
 - `refresh_token`
 
 Register the OAuth client, then copy the redirect URI from Saleslumen Marketplace onto that client.
@@ -56,8 +56,8 @@ Register the OAuth client, then copy the redirect URI from Saleslumen Marketplac
 | `getSObjectBasicInformation` | Get basic metadata for one sObject. |
 | `getSObjectByExternalId` | Get one record by external id. |
 | `getSObjectCollection` | Get records of one sObject by a comma-separated `ids` list. |
-| `getSObjectCollectionWithBody` | Get up to 2000 records with `recordIds` and `fieldNames`. |
-| `getSObjectRelationship` | Get the records at a relationship URL. |
+| `getSObjectCollectionWithBody` | Get up to 2000 records. The JSON body is `ids` and `fields`. |
+| `getSObjectRelationship` | Get the records at a relationship URL. Optional comma-separated `fields`. |
 | `getUpdated` | List records created or updated between `start` and `end`. |
 | `listResources` | List REST resources for the configured API version. |
 | `listVersions` | List REST API versions on the configured instance. |

@@ -75,15 +75,11 @@ const linearGraphql = async (query, variables) => {
   });
   const status = response.getResponseCode();
   const text = response.getContentText();
-  let parsed;
+  if (status < 200 || status >= 300) throw new Error("LINEAR_REQUEST_FAILED: " + status + " " + linearFailureMessage(text, apiKey));
+  if (!text || !String(text).trim()) return undefined;
   try {
-    parsed = text && text.trim() ? JSON.parse(text) : undefined;
+    return JSON.parse(text);
   } catch (_error) {
-    parsed = undefined;
-  }
-  const errors = parsed && Array.isArray(parsed.errors) ? parsed.errors : [];
-  if (status < 200 || status >= 300 || errors.length || !parsed || !Object.prototype.hasOwnProperty.call(parsed, "data")) {
     throw new Error("LINEAR_REQUEST_FAILED: " + status + " " + linearFailureMessage(text, apiKey));
   }
-  return parsed.data;
 };

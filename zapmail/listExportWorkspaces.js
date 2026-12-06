@@ -1,5 +1,5 @@
 /**
- * @description Fetch Workspaces by App. GET /v2/exports/fetch-workspaces.
+ * @description Fetch Workspaces by App. GET /v3/exports/fetch-workspaces.
  * @param {Object} input
  * @param {string} input.app
  * @param {string} [input.accountId]
@@ -10,5 +10,5 @@
 async function listExportWorkspaces(input) {
   const req = inputObject(input);
   requireField(req, "app", "string");
-  return zapmailRequest(withQuery("/v2/exports/fetch-workspaces", req, ["app", "accountId"]), "GET");
+  return zapmailRequest(withQuery("/v3/exports/fetch-workspaces", req, ["app", "accountId"]), "GET");
 }

@@ -16,10 +16,9 @@
       {
         "kind": "API_KEY",
         "key": "hubspot",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "HubSpot",
-        "helpText": "Paste the HubSpot private app access token from Settings, Integrations, Private Apps. The app sends it to HubSpot as a bearer token."
+        "helpText": "Paste a HubSpot Service Key. The app sends it to HubSpot as a bearer token."
       }
     ],
     "configuration": {

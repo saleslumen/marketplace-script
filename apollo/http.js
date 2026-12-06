@@ -180,7 +180,7 @@ const apolloRequest = async (path, method = "GET", body) => {
   const status = response.getResponseCode();
   const text = response.getContentText();
   if (status < 200 || status >= 300) throw new Error(`APOLLO_REQUEST_FAILED: ${status} ${apolloFailureMessage(text, apiKey)}`);
-  if (!text.trim()) return {};
+  if (!text.trim()) return undefined;
   try {
     return JSON.parse(text);
   } catch (_error) {

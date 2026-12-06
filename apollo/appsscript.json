@@ -16,7 +16,6 @@
       {
         "kind": "API_KEY",
         "key": "apollo",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Apollo",
         "helpText": "Paste the Apollo API key from Settings, Integrations, API. The app sends it as the X-Api-Key header."

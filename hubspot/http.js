@@ -163,7 +163,7 @@ const requestJson = async (path, method, body, query, headers) => {
   const responseHeaders = response.getHeaders() || {};
   const contentType = headerValue(responseHeaders, "content-type");
   if (status < 200 || status >= 300) throw new Error(formatHubSpotError(status, text));
-  if (!text.trim()) return {};
+  if (!text.trim()) return undefined;
   if (/octet-stream|image\/|audio\/|video\/|application\/zip|application\/pdf/i.test(contentType)) {
     throw new Error("HUBSPOT_REQUEST_FAILED: binary responses are not readable as text");
   }

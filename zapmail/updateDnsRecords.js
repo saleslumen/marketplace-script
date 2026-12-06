@@ -1,8 +1,8 @@
 /**
- * @description Update dns records. PUT /v2/dns.
+ * @description Update dns records. PUT /v3/dns.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} [input.assignedDomainId]
  * @param {string} [input.host]
  * @param {string} [input.value]
@@ -17,6 +17,6 @@ async function updateDnsRecords(input) {
   const req = inputObject(input);
   const serviceProvider = readServiceProvider(req, false);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/dns", "PUT", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/dns", "PUT", { serviceProvider, workspaceKey, body });
 }

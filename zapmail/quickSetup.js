@@ -1,8 +1,8 @@
 /**
- * @description Quick Setup. POST /v2/quick-setup.
+ * @description Quick Setup. POST /v3/quick-setup.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domains
  * @param {Object} input.mailboxes
  * @param {string} [input.exportApp]
@@ -18,6 +18,6 @@ async function quickSetup(input) {
   requireField(req, "domains", "array");
   requireField(req, "mailboxes", "object");
   requireField(req, "enableDnsShield", "boolean");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/quick-setup", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/quick-setup", "POST", { serviceProvider, workspaceKey, body });
 }

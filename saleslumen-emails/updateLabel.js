@@ -1,7 +1,7 @@
 /**
  * @description Rename a user label.
  * @param {Object} input
- * @param {string} input.label.id User label id.
+ * @param {string} input["label.id"] User label id.
  * @param {string} [input.updateMask] Fields to update. Only name is accepted.
  * @param {Object} input.body Label fields.
  * @param {string} input.body.name Display name.

@@ -1,10 +1,10 @@
 /**
- * @description Delete one record by an external id. DELETE /services/data/vXX.X/sobjects/sObject/fieldName/fieldValue. An empty 2xx body is {}.
+ * @description Delete one record by an external id. DELETE /services/data/vXX.X/sobjects/sObject/fieldName/fieldValue. An empty 2xx body returns no value.
  * @param {Object} input
  * @param {string} input.sObject Object API name
  * @param {string} input.fieldName External id field API name
  * @param {string} input.fieldValue External id value
- * @returns {Object} Salesforce response body. An empty 2xx body is {}.
+ * @returns {Object} Salesforce response body. An empty 2xx body returns no value.
  * @throws {SALESFORCE_INVALID_INPUT} sObject, fieldName, or fieldValue is missing
  * @throws {SALESFORCE_NOT_CONFIGURED} instanceUrl is missing or invalid, or apiVersion is invalid
  * @throws {AUTH_NOT_CONNECTED} Salesforce is not connected

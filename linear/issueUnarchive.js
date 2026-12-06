@@ -2,7 +2,7 @@
  * @description Unarchive an issue. mutation issueUnarchive(id: String!). https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql
  * @param {Object} input
  * @param {string} input.id Issue id or identifier such as BLA-123
- * @returns {Object} GraphQL data
+ * @returns {Object} GraphQL response body
  * @throws {Error} LINEAR_INVALID_INPUT when id is missing
  * @throws {Error} LINEAR_REQUEST_FAILED: <status> <message> when Linear rejects the request
  */

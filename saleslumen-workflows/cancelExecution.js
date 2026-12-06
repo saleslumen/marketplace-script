@@ -1,9 +1,8 @@
 /**
- * @description Cancel an active or paused execution.
+ * @description Cancels an execution. POST /v1/{name}:cancel.
  * @param {Object} input
- * @param {string} input.workflowId Workflow id.
- * @param {string} input.executionId Execution id.
- * @param {Object} input.body Empty object.
+ * @param {string} input.name Execution resource name.
+ * @param {Object} input.body CancelExecutionBody (empty object).
  * @returns {Object} Execution.
  * @throws {Error} The Workflows service returned status 400 or higher.
  */

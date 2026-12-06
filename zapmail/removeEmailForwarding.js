@@ -1,8 +1,8 @@
 /**
- * @description Remove email forwarding. DELETE /v2/domains/email-forwarding.
+ * @description Remove email forwarding. DELETE /v3/domains/email-forwarding.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainIds
  * @param {string} input.contains
  * @param {Array} input.status
@@ -19,6 +19,6 @@ async function removeEmailForwarding(input) {
   requireField(req, "contains", "string");
   requireField(req, "status", "array");
   requireField(req, "tagIds", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/email-forwarding", "DELETE", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/email-forwarding", "DELETE", { serviceProvider, workspaceKey, body });
 }

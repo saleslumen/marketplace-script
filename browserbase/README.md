@@ -18,11 +18,11 @@ This app has no installation settings. Project id, when needed, is an operation 
 
 | Operation | What it does |
 | --- | --- |
-| `createSession` | Create a session. POST `/v1/sessions`. |
+| `createSession` | Create a session. POST `/v1/sessions`. Forwards `labels`, `browserSettings` (including `size` and `riskPolicyId`), and `proxies[].proxyId`. |
 | `listSessions` | List sessions. GET `/v1/sessions`. |
-| `getSession` | Get a session. GET `/v1/sessions/{id}`. |
+| `getSession` | Get a session. GET `/v1/sessions/{id}`. Optional query `includeLabels`. |
 | `updateSession` | Update a session. POST `/v1/sessions/{id}` with `status` `REQUEST_RELEASE`. |
-| `sessionLiveUrls` | Session live URLs. GET `/v1/sessions/{id}/debug`. |
+| `sessionLiveUrls` | Session live URLs. GET `/v1/sessions/{id}/debug`. Optional query `expiresIn` (60–21600). |
 | `sessionLogs` | Session logs. GET `/v1/sessions/{id}/logs`. |
 | `getSessionReplay` | Get session replay page metadata. GET `/v1/sessions/{id}/replays`. |
 | `getReplayPage` | Get one replay page as an HLS playlist. GET `/v1/sessions/{id}/replays/{pageId}`. |
@@ -46,4 +46,4 @@ The JSDoc on each function is the parameter contract.
 
 ## Errors
 
-Invalid input throws `BROWSERBASE_REQUEST_FAILED: <reason>`. A non-2xx Browserbase response throws `BROWSERBASE_REQUEST_FAILED (<status>): <body>`. The API key is not included in either error. An empty 2xx body returns `null`.
+Invalid input throws `BROWSERBASE_REQUEST_FAILED: <reason>`. A non-2xx Browserbase response throws `BROWSERBASE_REQUEST_FAILED (<status>): <body>`. The API key is not included in either error. An empty JSON body returns no value. A raw response returns the response text.

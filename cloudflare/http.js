@@ -1,7 +1,8 @@
 const CLOUDFLARE_API_BASE = "https://api.cloudflare.com/client/v4";
 const CONNECTION_KEY = "cloudflare";
 const LIST_ZONE_QUERY = ["account", "direction", "match", "name", "order", "page", "per_page", "status", "type"];
-const LIST_DNS_RECORD_QUERY = ["comment", "content", "direction", "include_shadow_metadata", "match", "name", "order", "page", "per_page", "proxied", "search", "shadowed_by_name", "shadowing_name", "tag", "tag_match", "type"];
+const LIST_DNS_RECORD_QUERY = ["comment", "content", "cursor", "direction", "include_shadow_metadata", "match", "name", "order", "page", "per_page", "prev_cursor", "proxied", "search", "shadowed_by_name", "shadowing_name", "tag", "tag_match", "type"];
+const LIST_INTERNAL_DNS_VIEW_QUERY = ["direction", "match", "name", "order", "page", "per_page", "zone_id", "zone_name"];
 const SHADOW_METADATA_QUERY = ["include_shadow_metadata"];
 const DNS_RECORD_BODY_OMIT = ["zone_id", "dns_record_id", "include_shadow_metadata"];
 const asString = (value) => (value === undefined || value === null ? "" : String(value).trim());
@@ -117,7 +118,7 @@ const cloudflareRequest = async (path, method, options) => {
   const text = response.getContentText();
   if (status < 200 || status >= 300) throw new Error(`CLOUDFLARE_REQUEST_FAILED: ${status} ${failureMessage(text, token)}`);
   if (request.raw) return text;
-  if (!String(text || "").trim()) return {};
+  if (!String(text || "").trim()) return undefined;
   try {
     return JSON.parse(text);
   } catch (_error) {

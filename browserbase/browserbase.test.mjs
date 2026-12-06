@@ -67,6 +67,7 @@ test("session operations send the documented request and return the Browserbase 
   assert.equal(script.calls[0].apiKey, "bb-test-key");
   assert.equal(script.calls.length, 1);
   const created = await script.api.createSession({
+    labels: ["production"],
     projectId: "prj_1",
     extensionId: "ext_1",
     browserSettings: {
@@ -82,6 +83,8 @@ test("session operations send the documented request and return the Browserbase 
       captchaImageSelector: "#img",
       captchaInputSelector: "#input",
       os: "linux",
+      size: "large",
+      riskPolicyId: "22222222-2222-2222-2222-222222222222",
       allowedDomains: ["example.com"],
       ignoreCertificateErrors: true,
     },
@@ -89,6 +92,7 @@ test("session operations send the documented request and return the Browserbase 
     keepAlive: true,
     proxies: [
       { type: "browserbase", geolocation: { country: "us", state: "ny", city: "New York" }, domainPattern: "example.com" },
+      { type: "browserbase", proxyId: "33333333-3333-3333-3333-333333333333" },
       { type: "external", server: "https://proxy.example", username: "user", password: "pw", domainPattern: "*.example" },
       { type: "none" },
     ],
@@ -99,6 +103,7 @@ test("session operations send the documented request and return the Browserbase 
   });
   assert.equal(created.connectUrl, "wss://connect");
   assert.deepEqual(JSON.parse(script.calls[1].payload), {
+    labels: ["production"],
     projectId: "prj_1",
     extensionId: "ext_1",
     browserSettings: {
@@ -114,6 +119,8 @@ test("session operations send the documented request and return the Browserbase 
       captchaImageSelector: "#img",
       captchaInputSelector: "#input",
       os: "linux",
+      size: "large",
+      riskPolicyId: "22222222-2222-2222-2222-222222222222",
       allowedDomains: ["example.com"],
       ignoreCertificateErrors: true,
     },
@@ -121,6 +128,7 @@ test("session operations send the documented request and return the Browserbase 
     keepAlive: true,
     proxies: [
       { type: "browserbase", geolocation: { country: "us", state: "ny", city: "New York" }, domainPattern: "example.com" },
+      { type: "browserbase", proxyId: "33333333-3333-3333-3333-333333333333" },
       { type: "external", server: "https://proxy.example", username: "user", password: "pw", domainPattern: "*.example" },
       { type: "none" },
     ],
@@ -130,6 +138,8 @@ test("session operations send the documented request and return the Browserbase 
   });
   await script.api.createSession({ proxies: true });
   assert.deepEqual(JSON.parse(script.calls[2].payload), { proxies: true });
+  await script.api.createSession({ browserSettings: {} });
+  assert.deepEqual(JSON.parse(script.calls[3].payload), { browserSettings: {} });
   const callsBeforeInvalid = script.calls.length;
   await assert.rejects(() => script.api.createSession({ timeout: 10 }), /BROWSERBASE_REQUEST_FAILED: timeout must be an integer from 60 to 21600/);
   await assert.rejects(() => script.api.getSession({ sessionId: "ses/1" }), /BROWSERBASE_REQUEST_FAILED: id is required/);
@@ -138,6 +148,9 @@ test("session operations send the documented request and return the Browserbase 
   const session = await script.api.getSession({ id: "ses/1" });
   same(session, { marker: "GET https://api.browserbase.com/v1/sessions/ses%2F1" });
   assert.equal(script.calls.at(-1).method, "GET");
+  const sessionWithLabels = await script.api.getSession({ id: "ses/1", includeLabels: true });
+  same(sessionWithLabels, { marker: "GET https://api.browserbase.com/v1/sessions/ses%2F1?includeLabels=true" });
+  assert.equal(script.calls.at(-1).url, "https://api.browserbase.com/v1/sessions/ses%2F1?includeLabels=true");
   const listed = await script.api.listSessions({ status: "RUNNING", q: "team=acme" });
   same(listed, { marker: "GET https://api.browserbase.com/v1/sessions?status=RUNNING&q=team%3Dacme" });
   const updated = await script.api.updateSession({ id: "ses/1", status: "REQUEST_RELEASE" });
@@ -147,6 +160,9 @@ test("session operations send the documented request and return the Browserbase 
   assert.equal(script.calls.at(-2).method, "GET");
   const live = await script.api.sessionLiveUrls({ id: "ses/1" });
   same(live, { marker: "GET https://api.browserbase.com/v1/sessions/ses%2F1/debug" });
+  const liveWithTtl = await script.api.sessionLiveUrls({ id: "ses/1", expiresIn: 300 });
+  same(liveWithTtl, { marker: "GET https://api.browserbase.com/v1/sessions/ses%2F1/debug?expiresIn=300" });
+  assert.equal(script.calls.at(-1).url, "https://api.browserbase.com/v1/sessions/ses%2F1/debug?expiresIn=300");
   const logs = await script.api.sessionLogs({ id: "ses/1" });
   same(logs, [{ method: "Page.navigate", pageId: 0, sessionId: "ses/1" }]);
   const replay = await script.api.getSessionReplay({ id: "ses/1" });
@@ -197,7 +213,7 @@ test("downloads, contexts, extensions, and projects follow the documented paths"
   assert.equal(file, "file-bytes");
   assert.equal(script.calls.at(-1).accept, "application/octet-stream");
   const removed = await script.api.deleteDownload({ id: "dl/1" });
-  assert.equal(removed, null);
+  assert.equal(removed, undefined);
   assert.equal(script.calls.at(-1).method, "DELETE");
   assert.equal(script.calls.at(-1).payload, undefined);
   const context = await script.api.createContext({ projectId: "prj_1", name: "Signed in" });
@@ -205,14 +221,14 @@ test("downloads, contexts, extensions, and projects follow the documented paths"
   assert.deepEqual(JSON.parse(script.calls.at(-1).payload), { projectId: "prj_1", name: "Signed in" });
   await script.api.getContext({ id: "ctx/1" });
   assert.equal(script.calls.at(-1).url, "https://api.browserbase.com/v1/contexts/ctx%2F1");
-  assert.equal(await script.api.deleteContext({ id: "ctx/1" }), null);
+  assert.equal(await script.api.deleteContext({ id: "ctx/1" }), undefined);
   const extension = await script.api.uploadExtension({ file: "zip-bytes" });
   same(extension, { marker: "POST https://api.browserbase.com/v1/extensions" });
   assert.match(script.calls.at(-1).payload, /name="file"/);
   assert.match(script.calls.at(-1).payload, /zip-bytes/);
   await script.api.getExtension({ id: "ext/1" });
   assert.equal(script.calls.at(-1).url, "https://api.browserbase.com/v1/extensions/ext%2F1");
-  assert.equal(await script.api.deleteExtension({ id: "ext/1" }), null);
+  assert.equal(await script.api.deleteExtension({ id: "ext/1" }), undefined);
   const projects = await script.api.listProjects();
   same(projects, { marker: "GET https://api.browserbase.com/v1/projects" });
   assert.equal(script.calls.at(-1).payload, undefined);

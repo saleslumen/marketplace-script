@@ -824,8 +824,9 @@ const loadScript = (handler) => {
   const context = createContext({
     ConnectionApp: {
       getApiKey: async (key) => {
-        if (key !== "openrouter") throw new Error(`AUTH_NOT_CONNECTED: ${key}`);
-        return "test-openrouter-key";
+        if (key === "openrouter") return "test-openrouter-key";
+        if (key === "openrouterManagement") return "test-openrouter-management-key";
+        throw new Error(`AUTH_NOT_CONNECTED: ${key}`);
       },
     },
     UrlFetchApp: {
@@ -855,9 +856,22 @@ const loadScript = (handler) => {
   return { api: context, calls };
 };
 
+function agentCompletion(message, extra = {}) {
+  return {
+    id: "chatcmpl-agent-test",
+    object: "chat.completion",
+    created: 1,
+    model: "provider/model",
+    system_fingerprint: null,
+    choices: [{ finish_reason: "tool_calls", message }],
+    ...extra,
+  };
+}
+
 test("source maps one documented operation per file", () => {
-  const files = readdirSync(root).filter((name) => name.endsWith(".js") && name !== "http.js").sort();
-  const sources = files.map((name) => readFileSync(join(root, name), "utf8"));
+  const files = readdirSync(root).filter((name) => name.endsWith(".js") && name !== "http.js" && name !== "parseJsonContent.js").sort();
+  const operationFiles = files;
+  const sources = operationFiles.map((name) => readFileSync(join(root, name), "utf8"));
   const source = sources.join("\n");
   const http = readFileSync(join(root, "http.js"), "utf8");
   assert.equal(files.includes("decisions.js"), false);
@@ -872,7 +886,174 @@ test("source maps one documented operation per file", () => {
   assert.equal(typeof script.api.chatCompletions, "function");
   assert.equal(typeof script.api.listModels, "function");
   assert.equal(typeof script.api.submitDecisionsRequest, "function");
-  assert.equal(files.length, CASES.length);
+  assert.equal(operationFiles.length, CASES.length + 1);
+  assert.equal(typeof script.api.agentGenerate, "function");
+});
+
+test("management key is optional and separate from the Agent inference connection", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "appsscript.json"), "utf8"));
+  const connections = manifest.marketplace.connections;
+  assert.deepEqual(connections.map(({ key, required }) => ({ key, required })), [
+    { key: "openrouter", required: true },
+    { key: "openrouterManagement", required: false },
+  ]);
+  assert.deepEqual(manifest.agentModels.agentGenerate.connectionKeys, ["openrouter"]);
+});
+
+test("agentGenerate maps native OpenRouter tool calls and usage to the Script turn", async () => {
+  const providerBody = agentCompletion({ role: "assistant", content: null, tool_calls: [{
+    id: "call_1", type: "function", function: { name: "finish", arguments: "{\"answer\":\"done\"}" }, provider_call_id: "native_1",
+  }], provider_message_field: { retained: true } }, { usage: { prompt_tokens: 3, completion_tokens: 2 }, provider_extension: { retained: true } });
+  const script = loadScript(() => ({ body: providerBody }));
+  const messages = [{ role: "system", content: "system" }, { role: "user", content: "task" }];
+  const tools = [
+    { name: "finish", description: "Finish", input_schema: { type: "object", properties: { answer: { type: "string" } } } },
+    { name: "request_input", description: "Ask", input_schema: { type: "object", properties: { prompt: { type: "string" } } } },
+  ];
+  const result = await script.api.agentGenerate("provider/model", messages, tools, {});
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { message: { role: "assistant", content: "", tool_calls: [{ id: "call_1", name: "finish", arguments: { answer: "done" } }] }, input_tokens: 3, output_tokens: 2 });
+  assert.deepEqual(JSON.parse(script.calls[0].payload), {
+    model: "provider/model", messages, tools: tools.map((tool) => ({ type: "function", function: { name: tool.name, description: tool.description, parameters: tool.input_schema } })),
+    tool_choice: "required", parallel_tool_calls: false, provider: { allow_fallbacks: false, require_parameters: true }, stream: false,
+  });
+  assert.equal(script.calls[0].url, "https://openrouter.ai/api/v1/chat/completions");
+});
+
+test("agentGenerate rejects malformed request and provider protocol data", async () => {
+  const script = loadScript(() => ({ body: { native: "unrecognized response envelope" } }));
+  const messages = [{ role: "system", content: "system" }, { role: "user", content: "hi" }];
+  const tools = [
+    { name: "finish", description: "Finish", input_schema: { type: "object" } },
+    { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+  ];
+  await assert.rejects(() => script.api.agentGenerate("provider/model", messages, [], {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  assert.equal(script.calls.length, 0);
+  await assert.rejects(() => script.api.agentGenerate("provider/model", messages, tools, {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  await assert.rejects(() => script.api.agentGenerate("provider/model", messages, tools, { max_tokens: 1.5 }), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  await assert.rejects(() => script.api.agentGenerate("provider/model", messages, tools, { stream: false }), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+});
+
+test("agentGenerate accepts a resolved returned model and rejects invalid usage counts", async (t) => {
+  const tools = [{ name: "finish", description: "Finish", input_schema: { type: "object" } }, { name: "request_input", description: "Ask", input_schema: { type: "object" } }];
+  const messages = [{ role: "system", content: "system" }, { role: "user", content: "task" }];
+  const response = agentCompletion({ role: "assistant", content: null, tool_calls: [{ id: "call_1", type: "function", function: { name: "finish", arguments: "{}" } }] });
+  await t.test("resolved model slug", async () => {
+    response.model = "provider/other-model";
+    const script = loadScript(() => ({ body: response }));
+    const result = await script.api.agentGenerate("provider/model", messages, tools, {});
+    assert.deepEqual(result.message.tool_calls[0].name, "finish");
+  });
+  await t.test("blank returned model", async () => {
+    response.model = "   ";
+    const script = loadScript(() => ({ body: response }));
+    await assert.rejects(() => script.api.agentGenerate("provider/model", messages, tools, {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  });
+  await t.test("invalid usage", async () => {
+    response.model = "provider/model";
+    response.usage = { prompt_tokens: 0, completion_tokens: -1 };
+    const script = loadScript(() => ({ body: response }));
+    await assert.rejects(() => script.api.agentGenerate("provider/model", messages, tools, {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  });
+});
+
+test("agentGenerate rejects reused IDs, blank IDs, and non-finite nested arguments", async (t) => {
+  const tools = [{ name: "finish", description: "Finish", input_schema: { type: "object" } }, { name: "request_input", description: "Ask", input_schema: { type: "object" } }];
+  const history = [
+    { role: "system", content: "system" }, { role: "user", content: "first" },
+    { role: "assistant", content: "", tool_calls: [{ id: "call_1", name: "finish", arguments: {} }] },
+    { role: "tool", content: "done", tool_call_id: "call_1", tool_name: "finish" }, { role: "user", content: "again" },
+  ];
+  const response = (id, argumentsText) => agentCompletion({ role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: "finish", arguments: argumentsText } }] });
+  await t.test("reused call ID", async () => {
+    const script = loadScript(() => ({ body: response("call_1", "{}") }));
+    await assert.rejects(() => script.api.agentGenerate("provider/model", history, tools, {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  });
+  await t.test("blank call ID", async () => {
+    const script = loadScript(() => ({ body: response("   ", "{}") }));
+    await assert.rejects(() => script.api.agentGenerate("provider/model", [{ role: "system", content: "system" }, { role: "user", content: "again" }], tools, {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  });
+  await t.test("overflowing nested number", async () => {
+    const script = loadScript(() => ({ body: response("call_2", "{\"nested\":[1e400]}") }));
+    await assert.rejects(() => script.api.agentGenerate("provider/model", [{ role: "system", content: "system" }, { role: "user", content: "again" }], tools, {}), (error) => error.message === "MODEL_PROTOCOL_INVALID");
+  });
+});
+
+test("agentGenerate omits tool name on outbound tool messages", async () => {
+  const providerBody = agentCompletion({ role: "assistant", tool_calls: [{ id: "call_2", type: "function", function: { name: "finish", arguments: "{}" } }] });
+  const script = loadScript(() => ({ body: providerBody }));
+  const history = [
+    { role: "system", content: "system" }, { role: "user", content: "first" },
+  { role: "assistant", content: "", tool_calls: [{ id: "call_1", name: "finish", arguments: {} }] },
+  { role: "tool", content: "done", tool_call_id: "call_1", tool_name: "finish" }, { role: "user", content: "again" },
+  ];
+  const tools = [
+    { name: "finish", description: "Finish", input_schema: { type: "object" } },
+    { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+  ];
+  await script.api.agentGenerate("provider/model", history, tools, {});
+  const payload = JSON.parse(script.calls[0].payload);
+  const toolMessage = payload.messages.find((message) => message.role === "tool");
+  assert.deepEqual(toolMessage, { role: "tool", content: "done", tool_call_id: "call_1" });
+});
+
+test("agentGenerate accepts assistant content alongside one tool call", async () => {
+  const providerBody = agentCompletion({ role: "assistant", content: "thinking aloud", tool_calls: [{ id: "call_1", type: "function", function: { name: "finish", arguments: "{\"answer\":\"done\"}" } }] });
+  const script = loadScript(() => ({ body: providerBody }));
+  const result = await script.api.agentGenerate("provider/model", [{ role: "system", content: "system" }, { role: "user", content: "task" }], [
+    { name: "finish", description: "Finish", input_schema: { type: "object" } },
+    { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+  ], {});
+  assert.equal(result.message.content, "");
+  assert.deepEqual(JSON.parse(JSON.stringify(result.message.tool_calls[0].arguments)), { answer: "done" });
+});
+
+test("agentGenerate forwards configuration and merges provider preferences", async () => {
+  const providerBody = agentCompletion({ role: "assistant", tool_calls: [{ id: "call_1", type: "function", function: { name: "finish", arguments: "{}" } }] });
+  const script = loadScript(() => ({ body: providerBody }));
+  const messages = [{ role: "system", content: "system" }, { role: "user", content: "task" }];
+  const tools = [
+    { name: "finish", description: "Finish", input_schema: { type: "object" } },
+    { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+  ];
+  await script.api.agentGenerate("provider/model", messages, tools, {
+    max_tokens: 256,
+    temperature: 0.2,
+    reasoning: { effort: "low" },
+    provider: { order: ["openai"] },
+  });
+  const payload = JSON.parse(script.calls[0].payload);
+  assert.equal(payload.max_tokens, 256);
+  assert.equal(payload.temperature, 0.2);
+  assert.deepEqual(payload.reasoning, { effort: "low" });
+  assert.deepEqual(payload.provider, { allow_fallbacks: false, require_parameters: true, order: ["openai"] });
+  assert.equal(payload.stream, false);
+  assert.equal(payload.tool_choice, "required");
+});
+
+test("agentGenerate maps provider failures and uncertain network outcomes", async (t) => {
+  for (const [name, status, expected] of [["generic bad request", 400, "MODEL_REJECTED"], ["provider rejection", 429, "MODEL_REJECTED"], ["provider outage", 503, "MODEL_OUTCOME_UNCERTAIN"]]) {
+    await t.test(name, async () => {
+      const script = loadScript(() => ({ status, body: { error: { message: "provider detail" } } }));
+      await assert.rejects(() => script.api.agentGenerate("provider/model", [{ role: "system", content: "system" }, { role: "user", content: "task" }], [
+        { name: "finish", description: "Finish", input_schema: { type: "object" } },
+        { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+      ], {}), (error) => error.message === expected);
+    });
+  }
+  await t.test("provider identifies missing model", async () => {
+    const script = loadScript(() => ({ status: 404, body: { error: { code: "model_not_found", message: "model not found" } } }));
+    await assert.rejects(() => script.api.agentGenerate("missing-model", [{ role: "system", content: "system" }, { role: "user", content: "task" }], [
+      { name: "finish", description: "Finish", input_schema: { type: "object" } },
+      { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+    ], {}), (error) => error.message === "MODEL_UNSUPPORTED");
+  });
+  await t.test("lost network response is uncertain", async () => {
+    const script = loadScript(() => { const error = new Error("private transport detail"); error.scriptErrorType = "NETWORK_ERROR"; error.name = "UrlFetchNetworkError"; throw error; });
+    await assert.rejects(() => script.api.agentGenerate("provider/model", [{ role: "system", content: "system" }, { role: "user", content: "task" }], [
+      { name: "finish", description: "Finish", input_schema: { type: "object" } },
+      { name: "request_input", description: "Ask", input_schema: { type: "object" } },
+    ], {}), (error) => error.message === "MODEL_OUTCOME_UNCERTAIN");
+  });
 });
 
 test("operations send the documented method, path, and required fields", async () => {
@@ -886,7 +1067,7 @@ test("operations send the documented method, path, and required fields", async (
     assert.equal(call.method, item.method, item.fn);
     assert.equal(call.url, item.url, item.fn);
     assert.equal(call.muteHttpExceptions, true, item.fn);
-    assert.equal(call.headers.Authorization, "Bearer test-openrouter-key", item.fn);
+    assert.equal(call.headers.Authorization, item.fn === "getCredits" ? "Bearer test-openrouter-management-key" : "Bearer test-openrouter-key", item.fn);
     assert.equal(call.headers.Accept, item.fn === "createAudioSpeech" || item.fn === "downloadContainerFileContent" || item.fn === "downloadFileContent" || item.fn === "listVideosContent" ? "*/*" : "application/json", item.fn);
     if (item.encoding === "json") {
       assert.equal(call.contentType, "application/json", item.fn);
@@ -1011,8 +1192,8 @@ test("listModels returns the OpenRouter body and encodes documented query fields
   assert.equal(script.calls[0].payload, undefined);
   await script.api.listModels({ q: "gpt 4", limit: 1, offset: 2, page: 9 });
   assert.equal(script.calls[1].url, "https://openrouter.ai/api/v1/models?offset=2&limit=1&q=gpt%204");
-  await script.api.listModelsUser({ output_modalities: "text,image" });
-  assert.equal(script.calls[2].url, "https://openrouter.ai/api/v1/models/user?output_modalities=text%2Cimage");
+  await script.api.listModelsUser({ output_modalities: "text,image", sort: "newest" });
+  assert.equal(script.calls[2].url, "https://openrouter.ai/api/v1/models/user?output_modalities=text%2Cimage&sort=newest");
   await script.api.listEndpoints({ author: "openai", slug: "gpt-4:free" });
   assert.equal(script.calls[3].url, "https://openrouter.ai/api/v1/models/openai/gpt-4%3Afree/endpoints");
   await script.api.getModel({ author: "openai", slug: "gpt-4:free" });
@@ -1026,6 +1207,7 @@ test("generation, credits, key, and providers use the documented paths", async (
   await script.api.getCredits();
   assert.equal(script.calls[1].method, "GET");
   assert.equal(script.calls[1].url, "https://openrouter.ai/api/v1/credits");
+  assert.equal(script.calls[1].headers.Authorization, "Bearer test-openrouter-management-key");
   await script.api.getCurrentKey();
   assert.equal(script.calls[2].url, "https://openrouter.ai/api/v1/key");
   const providers = await script.api.listProviders();
@@ -1069,9 +1251,11 @@ test("success bodies stay raw, including JSON error fields, text, and empty resp
   const audio = loadScript(() => ({ body: "ID3audio", headers: { "Content-Type": "audio/mpeg" } }));
   const speech = await audio.api.createAudioSpeech({ model: "openai/gpt-4", input: "hello" });
   assert.equal(speech, "ID3audio");
+  const whitespace = loadScript(() => ({ body: " \n " }));
+  assert.equal(await whitespace.api.getGeneration({ id: "gen_1" }), " \n ");
   const empty = loadScript(() => ({ status: 204, body: "" }));
   const deleted = await empty.api.deleteVaultSecret({ name: "secret_name" });
-  assert.equal(JSON.stringify(deleted), JSON.stringify({}));
+  assert.equal(deleted, undefined);
   assert.equal(empty.calls[0].method, "DELETE");
   assert.equal(empty.calls[0].url, "https://openrouter.ai/api/v1/vault/secrets/secret_name");
 });

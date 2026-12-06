@@ -1,5 +1,5 @@
 /**
- * @description Send invitiation to join workspace. POST /v2/workspaces/invitations.
+ * @description Send invitiation to join workspace. POST /v3/workspaces/invitations.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
  * @param {string} input.email
@@ -15,6 +15,6 @@ async function createWorkspaceInvitation(input) {
   requireField(req, "email", "string");
   requireField(req, "role", "string");
   requireField(req, "workspaceId", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/workspaces/invitations", "POST", { workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/workspaces/invitations", "POST", { workspaceKey, body });
 }

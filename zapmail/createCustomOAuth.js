@@ -1,8 +1,8 @@
 /**
- * @description Custom OAuth. POST /v2/mailboxes/custom-oauth.
+ * @description Custom OAuth. POST /v3/mailboxes/custom-oauth.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Object} [input.google]
  * @param {Object} [input.microsoft]
  * @returns {Object|string} Zapmail response body
@@ -13,6 +13,6 @@ async function createCustomOAuth(input) {
   const req = inputObject(input);
   const serviceProvider = readServiceProvider(req, false);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/mailboxes/custom-oauth", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/mailboxes/custom-oauth", "POST", { serviceProvider, workspaceKey, body });
 }

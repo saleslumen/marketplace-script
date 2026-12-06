@@ -2,6 +2,7 @@ const BROWSERBASE_API_BASE = "https://api.browserbase.com";
 const CONNECTION_KEY = "browserbase";
 const SESSION_STATUSES = ["PENDING", "RUNNING", "ERROR", "TIMED_OUT", "COMPLETED"];
 const REGIONS = ["us-west-2", "us-east-1", "eu-central-1", "ap-southeast-1"];
+const SESSION_SIZES = ["regular", "large", "xlarge"];
 const OS_VALUES = ["windows", "mac", "linux", "mobile", "tablet"];
 const PROXY_TYPES = ["browserbase", "external", "none"];
 const BROWSER_SETTING_FLAGS = ["blockAds", "solveCaptchas", "recordSession", "logSession", "advancedStealth", "verified", "ignoreCertificateErrors"];
@@ -97,6 +98,7 @@ const buildProxy = (value, index) => {
   if (defined(proxy, "domainPattern")) item.domainPattern = requireString(proxy.domainPattern, `${name}.domainPattern`);
   if (type === "external" && defined(proxy, "username")) item.username = requireString(proxy.username, `${name}.username`);
   if (type === "external" && defined(proxy, "password")) item.password = requireString(proxy.password, `${name}.password`);
+  if (type === "browserbase" && defined(proxy, "proxyId")) item.proxyId = requirePattern(proxy.proxyId, `${name}.proxyId`, UUID, "a UUID");
   if (type === "browserbase" && defined(proxy, "geolocation")) item.geolocation = buildGeolocation(proxy.geolocation, `${name}.geolocation`);
   return item;
 };
@@ -136,13 +138,19 @@ const buildBrowserSettings = (value) => {
   if (defined(settings, "captchaImageSelector")) body.captchaImageSelector = requireString(settings.captchaImageSelector, "browserSettings.captchaImageSelector");
   if (defined(settings, "captchaInputSelector")) body.captchaInputSelector = requireString(settings.captchaInputSelector, "browserSettings.captchaInputSelector");
   if (defined(settings, "os")) body.os = requireEnum(settings.os, "browserSettings.os", OS_VALUES);
+  if (defined(settings, "size")) body.size = requireEnum(settings.size, "browserSettings.size", SESSION_SIZES);
+  if (defined(settings, "riskPolicyId")) body.riskPolicyId = requirePattern(settings.riskPolicyId, "browserSettings.riskPolicyId", UUID, "a UUID");
   if (defined(settings, "allowedDomains")) body.allowedDomains = requireStringArray(settings.allowedDomains, "browserSettings.allowedDomains");
-  if (!Object.keys(body).length) fail("browserSettings is empty");
   return body;
 };
 const buildCreateSessionBody = (input) => {
   const req = optionalInput(input);
   const body = {};
+  if (defined(req, "labels")) {
+    const labels = requireStringArray(req.labels, "labels");
+    if (labels.length > 1000) fail("labels must have at most 1000 items");
+    body.labels = labels;
+  }
   if (defined(req, "projectId")) body.projectId = requireString(req.projectId, "projectId");
   if (defined(req, "extensionId")) body.extensionId = requireString(req.extensionId, "extensionId");
   if (defined(req, "browserSettings")) body.browserSettings = buildBrowserSettings(req.browserSettings);
@@ -199,5 +207,5 @@ const browserbaseRequest = async (path, method, body, request) => {
   const text = response.getContentText();
   if (status < 200 || status >= 300) throw new Error(`BROWSERBASE_REQUEST_FAILED (${status}): ${text}`);
   if (request && request.raw) return text;
-  return text.trim() ? JSON.parse(text) : null;
+  return text.trim() ? JSON.parse(text) : undefined;
 };

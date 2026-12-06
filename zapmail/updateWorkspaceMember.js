@@ -1,5 +1,5 @@
 /**
- * @description Update user role. PUT /v2/workspaces/members.
+ * @description Update user role. PUT /v3/workspaces/members.
  * @param {Object} input
  * @param {string} input.memberId
  * @param {string} [input.x-workspace-key]
@@ -13,6 +13,6 @@ async function updateWorkspaceMember(input) {
   requireField(req, "memberId", "string");
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "role", "string");
-  const body = omit(req, ["memberId", "serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest(withQuery("/v2/workspaces/members", req, ["memberId"]), "PUT", { workspaceKey, body });
+  const body = omit(req, ["memberId", "serviceProvider", "x-workspace-key"]);
+  return zapmailRequest(withQuery("/v3/workspaces/members", req, ["memberId"]), "PUT", { workspaceKey, body });
 }

@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string} input.baseId
  * @param {string} input.viewId
- * @param {Array<"visibleFieldIds">} [input.include]
+ * @param {Array<string>} [input.include]
  * @returns {Object} id, type, and name, plus visibleFieldIds when requested
  * @throws {Error} AIRTABLE_INVALID_INPUT when a required input is missing
  * @throws {Error} AIRTABLE_REQUEST_FAILED: <status> <message> when Airtable rejects the request

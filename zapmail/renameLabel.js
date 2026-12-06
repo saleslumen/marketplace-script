@@ -1,8 +1,8 @@
 /**
- * @description Rename Label. POST /v2/onebox/rename-label.
+ * @description Rename Zapbox label. POST /v3/onebox/rename-label.
  * @param {Object} input
- * @param {string} [input.x-workspace-id]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.workspaceIds]
+ * @param {string} [input.serviceProvider] GMAIL or OUTLOOK
  * @param {string} input.account
  * @param {string} input.oldLabelName
  * @param {string} input.newLabelName
@@ -13,12 +13,13 @@
  */
 async function renameLabel(input) {
   const req = inputObject(input);
-  const serviceProvider = readServiceProvider(req, false);
-  const workspaceId = readHeader(req, "x-workspace-id", false);
+  readZapboxServiceProvider(req, false);
+  readWorkspaceIds(req);
   requireField(req, "account", "string");
   requireField(req, "oldLabelName", "string");
   requireField(req, "newLabelName", "string");
   requireField(req, "color", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/onebox/rename-label", "POST", { serviceProvider, workspaceId, body });
+  const path = withZapboxQuery("/v3/onebox/rename-label", req, []);
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest(path, "POST", { body });
 }

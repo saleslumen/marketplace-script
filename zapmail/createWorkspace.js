@@ -1,8 +1,8 @@
 /**
- * @description Create new workspace. POST /v2/workspaces.
+ * @description Create new workspace. POST /v3/workspaces.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.name
  * @param {Object} [input.billingDetails]
  * @returns {Object|string} Zapmail response body
@@ -14,6 +14,6 @@ async function createWorkspace(input) {
   const serviceProvider = readServiceProvider(req, false);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "name", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/workspaces", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/workspaces", "POST", { serviceProvider, workspaceKey, body });
 }

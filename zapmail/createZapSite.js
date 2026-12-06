@@ -1,8 +1,7 @@
 /**
- * @description Create a New Zapsite. POST /v2/zap-sites.
+ * @description Create a Zap Site. POST /v3/zap-sites.
  * @param {Object} input
- * @param {string} input.x-workspace-id
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} [input.x-workspace-key]
  * @param {string} input.destination_url
  * @param {string} [input.name]
  * @param {string} [input.campaign_context]
@@ -15,9 +14,8 @@
  */
 async function createZapSite(input) {
   const req = inputObject(input);
-  const serviceProvider = readServiceProvider(req, true);
-  const workspaceId = readHeader(req, "x-workspace-id", true);
+  const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "destination_url", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/zap-sites", "POST", { serviceProvider, workspaceId, body });
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest("/v3/zap-sites", "POST", { workspaceKey, body });
 }

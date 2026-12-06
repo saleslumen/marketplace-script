@@ -1,7 +1,7 @@
 /**
- * @description AI Domain Finder. POST /v2/domains/ai-finder.
+ * @description AI Domain Finder. POST /v3/domains/ai-finder.
  * @param {Object} input
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} input.serviceProvider
  * @param {Array} input.keywords
  * @param {Array} input.tlds
  * @param {number} input.desiredCount
@@ -15,6 +15,6 @@ async function findAiDomains(input) {
   requireField(req, "keywords", "array");
   requireField(req, "tlds", "array");
   requireField(req, "desiredCount", "integer");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/ai-finder", "POST", { serviceProvider, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/ai-finder", "POST", { serviceProvider, body });
 }

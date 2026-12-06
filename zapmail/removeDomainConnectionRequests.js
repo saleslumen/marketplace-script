@@ -1,8 +1,8 @@
 /**
- * @description Remove domain connection requests. DELETE /v2/domains/connection-requests.
+ * @description Remove domain connection requests. DELETE /v3/domains/connection-requests.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainNames
  * @param {string} [input.cloudflareCredentialsId]
  * @param {Array} [input.status]
@@ -16,6 +16,6 @@ async function removeDomainConnectionRequests(input) {
   const serviceProvider = readServiceProvider(req, false);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainNames", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/connection-requests", "DELETE", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/connection-requests", "DELETE", { serviceProvider, workspaceKey, body });
 }

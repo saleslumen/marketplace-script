@@ -1,8 +1,8 @@
 /**
- * @description Assign Domain Tag. POST /v2/domains/assign-tag.
+ * @description Assign Domain Tag. POST /v3/domains/assign-tag.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.tagIds
  * @param {Array} input.domainIds
  * @returns {Object|string} Zapmail response body
@@ -15,6 +15,6 @@ async function assignDomainTags(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "tagIds", "array");
   requireField(req, "domainIds", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/assign-tag", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/assign-tag", "POST", { serviceProvider, workspaceKey, body });
 }

@@ -1,0 +1,19 @@
+{
+  "runtime": "nodejs22",
+  "timeZone": "UTC",
+  "dependencies": { "libraries": [], "enabledServices": [] },
+  "exceptionLogging": "STACKDRIVER",
+  "marketplace": {
+    "permissions": { "saleslumenScopes": [], "storage": ["INSTALLATION"], "externalDomains": [] },
+    "connections": [{
+      "kind": "API_KEY",
+      "key": "browserless",
+      "required": true,
+      "displayLabel": "Browserless",
+      "helpText": "Paste a Browserless API token. The app sends it as the token query parameter."
+    }],
+    "configuration": {
+      "fields": [{ "key": "endpoint", "type": "outbound_origin", "required": true }]
+    }
+  }
+}

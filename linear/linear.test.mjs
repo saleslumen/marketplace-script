@@ -49,7 +49,7 @@ const dataScript = () => {
   const call = async (fn, input) => {
     const before = script.calls.length;
     const result = await script.api[fn](input);
-    same(result, data);
+    same(result, { data });
     const sent = script.calls[before];
     assert.equal(sent.url, "https://api.linear.app/graphql");
     assert.equal(sent.method, "POST");
@@ -96,8 +96,8 @@ test("issue operations send the documented query and variables", async () => {
     sort: [{ createdAt: "Descending" }],
     teamId: "team-1",
   });
-  assert.equal(listPayload.query.startsWith("query Issues($after: String, $before: String, $filter: IssueFilter, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy) { issues(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy) { "), true);
-  same(listPayload.variables, { after: "a", before: "b", filter, first: 10, includeArchived: true, last: 2, orderBy: "updatedAt" });
+  assert.equal(listPayload.query.startsWith("query Issues($after: String, $before: String, $filter: IssueFilter, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy, $sort: [IssueSortInput!]) { issues(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy, sort: $sort) { "), true);
+  same(listPayload.variables, { after: "a", before: "b", filter, first: 10, includeArchived: true, last: 2, orderBy: "updatedAt", sort: [{ createdAt: "Descending" }] });
   includes(listPayload.query, ["nodes {", PAGE_INFO]);
   const omitted = await call("issues", {});
   same(omitted.variables, {});
@@ -128,9 +128,9 @@ test("comment operations send the documented query and variables", async () => {
   same(createPayload.variables, { input: created });
   includes(createPayload.query, ["success lastSyncId", "body", "issueId", "user { id name }"]);
   const patch = { body: "Updated" };
-  const updatePayload = await call("commentUpdate", { id: "comment-1", input: patch, body: "alias" });
-  assert.equal(updatePayload.query.startsWith("mutation CommentUpdate($id: String!, $input: CommentUpdateInput!) { commentUpdate(id: $id, input: $input) { "), true);
-  same(updatePayload.variables, { id: "comment-1", input: patch });
+  const updatePayload = await call("commentUpdate", { id: "comment-1", input: patch, skipEditedAt: true, body: "alias" });
+  assert.equal(updatePayload.query.startsWith("mutation CommentUpdate($id: String!, $input: CommentUpdateInput!, $skipEditedAt: Boolean) { commentUpdate(id: $id, input: $input, skipEditedAt: $skipEditedAt) { "), true);
+  same(updatePayload.variables, { id: "comment-1", input: patch, skipEditedAt: true });
   const deletePayload = await call("commentDelete", { id: "comment-1" });
   assert.equal(deletePayload.query.startsWith("mutation CommentDelete($id: String!) { commentDelete(id: $id) { "), true);
   same(deletePayload.variables, { id: "comment-1" });
@@ -161,17 +161,19 @@ test("team, workflow state, label, project, and user operations send the documen
   assert.equal(labelPayload.query.startsWith("query IssueLabels($after: String, $before: String, $filter: IssueLabelFilter, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy) { issueLabels(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy) { "), true);
   same(labelPayload.variables, { first: 25 });
   includes(labelPayload.query, ["isGroup", PAGE_INFO]);
-  const projectPayload = await call("projects", { orderBy: "updatedAt", includeArchived: false });
-  assert.equal(projectPayload.query.startsWith("query Projects($after: String, $before: String, $filter: ProjectFilter, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy) { projects(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy) { "), true);
-  same(projectPayload.variables, { includeArchived: false, orderBy: "updatedAt" });
+  const projectSort = [{ name: { order: "Ascending" } }];
+  const projectPayload = await call("projects", { orderBy: "updatedAt", includeArchived: false, sort: projectSort });
+  assert.equal(projectPayload.query.startsWith("query Projects($after: String, $before: String, $filter: ProjectFilter, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy, $sort: [ProjectSortInput!]) { projects(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy, sort: $sort) { "), true);
+  same(projectPayload.variables, { includeArchived: false, orderBy: "updatedAt", sort: projectSort });
   includes(projectPayload.query, ["slugId", "status { id name type color position }", "lead { id name }", PAGE_INFO]);
   const viewerPayload = await call("viewer", {});
   assert.equal(viewerPayload.query.startsWith("query Viewer { viewer { "), true);
   assert.equal(viewerPayload.variables, undefined);
   includes(viewerPayload.query, ["id", "name", "displayName", "email"]);
-  const usersPayload = await call("users", { includeDisabled: true, filter: { email: { eq: "ada@linear.app" } }, first: 10 });
-  assert.equal(usersPayload.query.startsWith("query Users($after: String, $before: String, $filter: UserFilter, $first: Int, $includeArchived: Boolean, $includeDisabled: Boolean, $last: Int, $orderBy: PaginationOrderBy) { users(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, includeDisabled: $includeDisabled, last: $last, orderBy: $orderBy) { "), true);
-  same(usersPayload.variables, { filter: { email: { eq: "ada@linear.app" } }, first: 10, includeDisabled: true });
+  const userSort = [{ displayName: { order: "Ascending" } }];
+  const usersPayload = await call("users", { includeDisabled: true, filter: { email: { eq: "ada@linear.app" } }, first: 10, sort: userSort });
+  assert.equal(usersPayload.query.startsWith("query Users($after: String, $before: String, $filter: UserFilter, $first: Int, $includeArchived: Boolean, $includeDisabled: Boolean, $last: Int, $orderBy: PaginationOrderBy, $sort: [UserSortInput!]) { users(after: $after, before: $before, filter: $filter, first: $first, includeArchived: $includeArchived, includeDisabled: $includeDisabled, last: $last, orderBy: $orderBy, sort: $sort) { "), true);
+  same(usersPayload.variables, { filter: { email: { eq: "ada@linear.app" } }, first: 10, includeDisabled: true, sort: userSort });
   includes(usersPayload.query, [PAGE_INFO]);
 });
 
@@ -253,24 +255,19 @@ test("required inputs throw LINEAR_INVALID_INPUT and do not call Linear", async 
   });
 });
 
-test("GraphQL errors and non-2xx responses throw LINEAR_REQUEST_FAILED without the key", async () => {
-  const partial = loadScript(() => ({
-    status: 200,
-    body: { data: { issue: { id: "1" } }, errors: [{ message: "access denied" }, { message: "second" }] },
-  }));
-  await assert.rejects(() => partial.api.issue({ id: "BLA-1" }), (error) => {
-    assert.equal(error.message, "LINEAR_REQUEST_FAILED: 200 access denied");
-    assert.equal(error.message.includes(API_KEY), false);
-    return true;
-  });
+test("GraphQL bodies pass through and non-2xx responses throw LINEAR_REQUEST_FAILED without the key", async () => {
+  const partialBody = { data: { issue: { id: "1" } }, errors: [{ message: "access denied" }, { message: "second" }] };
+  const partial = loadScript(() => ({ status: 200, body: partialBody }));
+  same(await partial.api.issue({ id: "BLA-1" }), partialBody);
   const denied = loadScript(() => ({ status: 401, body: { errors: [{ message: "Authentication rejected " + API_KEY }] } }));
   await assert.rejects(() => denied.api.viewer({}), (error) => {
     assert.equal(error.message, "LINEAR_REQUEST_FAILED: 401 Authentication rejected");
     assert.equal(error.message.includes(API_KEY), false);
     return true;
   });
-  const keyOnly = loadScript(() => ({ status: 200, body: { errors: [{ message: API_KEY }] } }));
-  await assert.rejects(() => keyOnly.api.viewer({}), /LINEAR_REQUEST_FAILED: 200 request failed/);
+  const errorBody = { errors: [{ message: API_KEY }] };
+  const keyOnly = loadScript(() => ({ status: 200, body: errorBody }));
+  same(await keyOnly.api.viewer({}), errorBody);
   const messageBody = loadScript(() => ({ status: 400, body: { message: "bad request " + API_KEY } }));
   await assert.rejects(() => messageBody.api.viewer({}), (error) => {
     assert.equal(error.message, "LINEAR_REQUEST_FAILED: 400 bad request");
@@ -287,9 +284,10 @@ test("GraphQL errors and non-2xx responses throw LINEAR_REQUEST_FAILED without t
   const text = loadScript(() => ({ status: 200, body: "not-json" }));
   await assert.rejects(() => text.api.viewer({}), /LINEAR_REQUEST_FAILED: 200 not-json/);
   const bareData = loadScript(() => ({ status: 200, body: { data: null } }));
-  assert.equal(await bareData.api.viewer({}), null);
-  const extended = loadScript(() => ({ status: 200, body: { data: { viewer: { id: "user-1" } }, extensions: { requestId: "req-1" } } }));
-  same(await extended.api.viewer({}), { viewer: { id: "user-1" } });
+  same(await bareData.api.viewer({}), { data: null });
+  const extendedBody = { data: { viewer: { id: "user-1" } }, extensions: { requestId: "req-1" } };
+  const extended = loadScript(() => ({ status: 200, body: extendedBody }));
+  same(await extended.api.viewer({}), extendedBody);
 });
 
 test("readme operations exist and the installation does not store a team id", () => {

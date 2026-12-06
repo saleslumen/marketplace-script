@@ -1,5 +1,5 @@
 /**
- * @description Deprecated. Check DNS records. POST /v2/domains/dns/check.
+ * @description Deprecated. Check DNS records. POST /v3/domains/dns/check.
  * @param {Object} input
  * @param {Array} [input.domainIds]
  * @returns {Object|string} Zapmail response body
@@ -8,6 +8,6 @@
  */
 async function checkDns(input) {
   const req = inputObject(input);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/dns/check", "POST", { body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/dns/check", "POST", { body });
 }

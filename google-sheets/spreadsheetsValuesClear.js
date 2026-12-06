@@ -13,5 +13,5 @@ async function spreadsheetsValuesClear(input) {
   const source = inputObject(input);
   const spreadsheetId = requireString(source.spreadsheetId, "spreadsheetId");
   const range = requireString(source.range, "range");
-  return requestJson(`${spreadsheetPath(spreadsheetId)}/values/${encodeURIComponent(range)}:clear`, "POST", {});
+  return requestJson(`${spreadsheetPath(spreadsheetId)}/values/${encodeURIComponent(range)}:clear`, "POST");
 }

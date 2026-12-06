@@ -1,6 +1,29 @@
 const SPIDER_CLOUD_API_BASE = "https://api.spider.cloud";
 const CONNECTION_KEY = "spider_cloud";
 
+function requireSpiderCloudObject(input, message) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error(`SPIDER_CLOUD_INVALID_INPUT: ${message}`);
+  }
+  return input;
+}
+
+function spiderCloudRequestParamsBody(input, options) {
+  const { requiredField, requiredMessage } = options;
+  requireSpiderCloudObject(input, requiredMessage);
+  const requiredValue = input[requiredField];
+  if (typeof requiredValue !== "string" || !requiredValue.trim()) {
+    throw new Error(`SPIDER_CLOUD_INVALID_INPUT: ${requiredMessage}`);
+  }
+  const body = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (value === undefined) continue;
+    body[key] = value;
+  }
+  body[requiredField] = requiredValue.trim();
+  return body;
+}
+
 async function spiderCloudRequest(path, body) {
   const apiKey = await ConnectionApp.getApiKey(CONNECTION_KEY);
   const response = await UrlFetchApp.fetch(`${SPIDER_CLOUD_API_BASE}${path}`, {

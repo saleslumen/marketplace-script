@@ -1,8 +1,8 @@
 /**
- * @description Update Auto Renew Preference. POST /v2/domains/update-auto-renew.
+ * @description Update Auto Renew Preference. POST /v3/domains/update-auto-renew.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainIds
  * @param {boolean} input.autoRenew
  * @param {string} [input.contains]
@@ -17,6 +17,6 @@ async function updateAutoRenew(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainIds", "array");
   requireField(req, "autoRenew", "boolean");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/update-auto-renew", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/update-auto-renew", "POST", { serviceProvider, workspaceKey, body });
 }

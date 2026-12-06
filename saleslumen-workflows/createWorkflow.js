@@ -1,10 +1,8 @@
 /**
- * @description Create an unpublished draft workflow.
+ * @description Creates a workflow. POST /v1/workflows.
  * @param {Object} input
- * @param {Object} input.body Request body.
- * @param {string} input.body.name Workflow name.
- * @param {Object[]} input.body.nodes Full node list.
- * @param {Object[]} input.body.connections Full edge list.
+ * @param {Object} input.body Workflow resource to create.
+ * @param {string} [input.workflowId] Optional caller id.
  * @returns {Object} Workflow.
  * @throws {Error} The Workflows service returned status 400 or higher.
  */

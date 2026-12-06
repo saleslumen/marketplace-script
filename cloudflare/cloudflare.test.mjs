@@ -134,69 +134,72 @@ test("dns record operations encode method, path, query, and body", async () => {
     page: 1,
     per_page: 100,
     search: "www",
+    cursor: "opaque-token",
   });
   assert.equal(
     script.calls[1].url,
-    `${base}/zones/zone1/dns_records?comment.exact=hello&include_shadow_metadata=true&name.exact=www.example.com&page=1&per_page=100&proxied=false&search=www&tag_match=all&type=A`,
+    `${base}/zones/zone1/dns_records?comment.exact=hello&cursor=opaque-token&include_shadow_metadata=true&name.exact=www.example.com&page=1&per_page=100&proxied=false&search=www&tag_match=all&type=A`,
   );
+  await script.api.listDnsRecords({ zone_id: "zone1", prev_cursor: "prev-token" });
+  assert.equal(script.calls[2].url, `${base}/zones/zone1/dns_records?prev_cursor=prev-token`);
   await script.api.getDnsRecord({ zone_id: "zone1", dns_record_id: "rec1", include_shadow_metadata: true });
-  assert.equal(script.calls[2].method, "GET");
-  assert.equal(script.calls[2].url, `${base}/zones/zone1/dns_records/rec1?include_shadow_metadata=true`);
+  assert.equal(script.calls[3].method, "GET");
+  assert.equal(script.calls[3].url, `${base}/zones/zone1/dns_records/rec1?include_shadow_metadata=true`);
   await script.api.createDnsRecord({ zone_id: "zone1", ...record, include_shadow_metadata: true });
-  assert.equal(script.calls[3].method, "POST");
-  assert.equal(script.calls[3].url, `${base}/zones/zone1/dns_records?include_shadow_metadata=true`);
-  assert.deepEqual(JSON.parse(script.calls[3].payload), record);
+  assert.equal(script.calls[4].method, "POST");
+  assert.equal(script.calls[4].url, `${base}/zones/zone1/dns_records?include_shadow_metadata=true`);
+  assert.deepEqual(JSON.parse(script.calls[4].payload), record);
   await script.api.updateDnsRecord({ zone_id: "zone1", dns_record_id: "rec1", ...record, comment: "note" });
-  assert.equal(script.calls[4].method, "PATCH");
-  assert.equal(script.calls[4].url, `${base}/zones/zone1/dns_records/rec1`);
-  assert.deepEqual(JSON.parse(script.calls[4].payload), { ...record, comment: "note" });
+  assert.equal(script.calls[5].method, "PATCH");
+  assert.equal(script.calls[5].url, `${base}/zones/zone1/dns_records/rec1`);
+  assert.deepEqual(JSON.parse(script.calls[5].payload), { ...record, comment: "note" });
   await script.api.overwriteDnsRecord({ zone_id: "zone1", dns_record_id: "rec1", ...record, include_shadow_metadata: false });
-  assert.equal(script.calls[5].method, "PUT");
-  assert.equal(script.calls[5].url, `${base}/zones/zone1/dns_records/rec1?include_shadow_metadata=false`);
-  assert.deepEqual(JSON.parse(script.calls[5].payload), record);
+  assert.equal(script.calls[6].method, "PUT");
+  assert.equal(script.calls[6].url, `${base}/zones/zone1/dns_records/rec1?include_shadow_metadata=false`);
+  assert.deepEqual(JSON.parse(script.calls[6].payload), record);
   await script.api.deleteDnsRecord({ zone_id: "zone1", dns_record_id: "rec1" });
-  assert.equal(script.calls[6].method, "DELETE");
-  assert.equal(script.calls[6].url, `${base}/zones/zone1/dns_records/rec1`);
-  assert.equal(script.calls[6].payload, undefined);
+  assert.equal(script.calls[7].method, "DELETE");
+  assert.equal(script.calls[7].url, `${base}/zones/zone1/dns_records/rec1`);
+  assert.equal(script.calls[7].payload, undefined);
   await script.api.batchDnsRecords({
     zone_id: "zone1",
     include_shadow_metadata: true,
     deletes: [{ id: "rec1" }],
     posts: [record],
   });
-  assert.equal(script.calls[7].method, "POST");
-  assert.equal(script.calls[7].url, `${base}/zones/zone1/dns_records/batch?include_shadow_metadata=true`);
-  assert.deepEqual(JSON.parse(script.calls[7].payload), { deletes: [{ id: "rec1" }], posts: [record] });
+  assert.equal(script.calls[8].method, "POST");
+  assert.equal(script.calls[8].url, `${base}/zones/zone1/dns_records/batch?include_shadow_metadata=true`);
+  assert.deepEqual(JSON.parse(script.calls[8].payload), { deletes: [{ id: "rec1" }], posts: [record] });
   const exported = await script.api.exportDnsRecords({ zone_id: "zone1" });
   assert.equal(exported, "example.com. 300 IN A 192.0.2.1\n");
-  assert.equal(script.calls[8].method, "GET");
-  assert.equal(script.calls[8].url, `${base}/zones/zone1/dns_records/export`);
-  assert.equal(script.calls[8].headers.Accept, "text/plain");
+  assert.equal(script.calls[9].method, "GET");
+  assert.equal(script.calls[9].url, `${base}/zones/zone1/dns_records/export`);
+  assert.equal(script.calls[9].headers.Accept, "text/plain");
   await script.api.importDnsRecords({ zone_id: "zone1", file: "www 300 IN A 192.0.2.1", proxied: "true" });
-  assert.equal(script.calls[9].method, "POST");
-  assert.equal(script.calls[9].url, `${base}/zones/zone1/dns_records/import`);
-  assert.equal(script.calls[9].headers["Content-Type"], "multipart/form-data; boundary=cloudflare-form-boundary");
-  assert.match(script.calls[9].payload, /name="file"/);
-  assert.match(script.calls[9].payload, /www 300 IN A 192\.0\.2\.1/);
-  assert.match(script.calls[9].payload, /name="proxied"\r\n\r\ntrue/);
-  await script.api.scanDnsRecords({ zone_id: "zone1" });
   assert.equal(script.calls[10].method, "POST");
-  assert.equal(script.calls[10].url, `${base}/zones/zone1/dns_records/scan`);
-  assert.equal(script.calls[10].payload, undefined);
-  await script.api.triggerDnsRecordScan({ zone_id: "zone1" });
+  assert.equal(script.calls[10].url, `${base}/zones/zone1/dns_records/import`);
+  assert.equal(script.calls[10].headers["Content-Type"], "multipart/form-data; boundary=cloudflare-form-boundary");
+  assert.match(script.calls[10].payload, /name="file"/);
+  assert.match(script.calls[10].payload, /www 300 IN A 192\.0\.2\.1/);
+  assert.match(script.calls[10].payload, /name="proxied"\r\n\r\ntrue/);
+  await script.api.scanDnsRecords({ zone_id: "zone1" });
   assert.equal(script.calls[11].method, "POST");
-  assert.equal(script.calls[11].url, `${base}/zones/zone1/dns_records/scan/trigger`);
+  assert.equal(script.calls[11].url, `${base}/zones/zone1/dns_records/scan`);
+  assert.equal(script.calls[11].payload, undefined);
+  await script.api.triggerDnsRecordScan({ zone_id: "zone1" });
+  assert.equal(script.calls[12].method, "POST");
+  assert.equal(script.calls[12].url, `${base}/zones/zone1/dns_records/scan/trigger`);
   await script.api.reviewScannedDnsRecords({
     zone_id: "zone1",
     accepts: [record],
-    rejects: [{ id: "rec9" }],
+    rejects: ["rec9"],
   });
-  assert.equal(script.calls[12].method, "POST");
-  assert.equal(script.calls[12].url, `${base}/zones/zone1/dns_records/scan/review`);
-  assert.deepEqual(JSON.parse(script.calls[12].payload), { accepts: [record], rejects: [{ id: "rec9" }] });
-  await script.api.listScannedDnsRecords({ zone_id: "zone1" });
-  assert.equal(script.calls[13].method, "GET");
+  assert.equal(script.calls[13].method, "POST");
   assert.equal(script.calls[13].url, `${base}/zones/zone1/dns_records/scan/review`);
+  assert.deepEqual(JSON.parse(script.calls[13].payload), { accepts: [record], rejects: ["rec9"] });
+  await script.api.listScannedDnsRecords({ zone_id: "zone1" });
+  assert.equal(script.calls[14].method, "GET");
+  assert.equal(script.calls[14].url, `${base}/zones/zone1/dns_records/scan/review`);
 });
 
 test("dnssec operations encode method and path", async () => {
@@ -233,18 +236,33 @@ test("dns settings operations encode method, path, and body", async () => {
   assert.deepEqual(JSON.parse(script.calls[3].payload), { zone_defaults: { zone_mode: "standard" }, enforce_dns_only: true });
   await script.api.listInternalDnsViews({ account_id: "acct" });
   assert.equal(script.calls[4].url, `${base}/accounts/acct/dns_settings/views`);
+  await script.api.listInternalDnsViews({
+    account_id: "acct",
+    direction: "desc",
+    match: "all",
+    name: { exact: "office" },
+    order: "name",
+    page: 2,
+    per_page: 50,
+    zone_id: "zone1",
+    zone_name: "example.com",
+  });
+  assert.equal(
+    script.calls[5].url,
+    `${base}/accounts/acct/dns_settings/views?direction=desc&match=all&name.exact=office&order=name&page=2&per_page=50&zone_id=zone1&zone_name=example.com`,
+  );
   await script.api.getInternalDnsView({ account_id: "acct", view_id: "view1" });
-  assert.equal(script.calls[5].url, `${base}/accounts/acct/dns_settings/views/view1`);
+  assert.equal(script.calls[6].url, `${base}/accounts/acct/dns_settings/views/view1`);
   await script.api.createInternalDnsView({ account_id: "acct", name: "office", zones: ["zone1"] });
-  assert.equal(script.calls[6].method, "POST");
-  assert.deepEqual(JSON.parse(script.calls[6].payload), { name: "office", zones: ["zone1"] });
+  assert.equal(script.calls[7].method, "POST");
+  assert.deepEqual(JSON.parse(script.calls[7].payload), { name: "office", zones: ["zone1"] });
   await script.api.updateInternalDnsView({ account_id: "acct", view_id: "view1", name: "branch" });
-  assert.equal(script.calls[7].method, "PATCH");
-  assert.equal(script.calls[7].url, `${base}/accounts/acct/dns_settings/views/view1`);
-  assert.deepEqual(JSON.parse(script.calls[7].payload), { name: "branch" });
-  await script.api.deleteInternalDnsView({ account_id: "acct", view_id: "view1" });
-  assert.equal(script.calls[8].method, "DELETE");
+  assert.equal(script.calls[8].method, "PATCH");
   assert.equal(script.calls[8].url, `${base}/accounts/acct/dns_settings/views/view1`);
+  assert.deepEqual(JSON.parse(script.calls[8].payload), { name: "branch" });
+  await script.api.deleteInternalDnsView({ account_id: "acct", view_id: "view1" });
+  assert.equal(script.calls[9].method, "DELETE");
+  assert.equal(script.calls[9].url, `${base}/accounts/acct/dns_settings/views/view1`);
   assert.equal(script.api.cleanupDnsConflicts, undefined);
   assert.equal(script.api.deleteDnsRecordsByMatch, undefined);
   assert.equal(script.api.ensureZonesActive, undefined);
@@ -290,4 +308,8 @@ test("non-2xx errors use the first Cloudflare message and omit the token", async
   }));
   const body = await passthrough.api.getZone({ zone_id: "zone1" });
   assert.equal(JSON.stringify(body), JSON.stringify({ success: false, errors: [{ code: 1000, message: "pending" }], messages: ["note"], result: null }));
+  const empty = loadScript(() => ({ status: 204, body: "" }));
+  assert.equal(await empty.api.getZone({ zone_id: "zone1" }), undefined);
+  const exported = loadScript(() => ({ status: 200, body: "" }));
+  assert.equal(await exported.api.exportDnsRecords({ zone_id: "zone1" }), "");
 });

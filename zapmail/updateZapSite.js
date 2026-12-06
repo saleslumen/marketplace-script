@@ -1,9 +1,8 @@
 /**
- * @description Edit a Zapsite. PATCH /v2/zap-sites/{id}.
+ * @description Update a Zap Site. PATCH /v3/zap-sites/{id}.
  * @param {Object} input
  * @param {string} input.id
- * @param {string} input.x-workspace-id
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} [input.x-workspace-key]
  * @param {string} input.name
  * @param {string} input.notify_email
  * @param {Array} input.form_fields
@@ -14,11 +13,10 @@
 async function updateZapSite(input) {
   const req = inputObject(input);
   const id = requiredString(req, "id");
-  const serviceProvider = readServiceProvider(req, true);
-  const workspaceId = readHeader(req, "x-workspace-id", true);
+  const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "name", "string");
   requireField(req, "notify_email", "string");
   requireField(req, "form_fields", "array");
-  const body = omit(req, ["id", "serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest(`/v2/zap-sites/${encodeURIComponent(id)}`, "PATCH", { serviceProvider, workspaceId, body });
+  const body = omit(req, ["id", ...requestMetaKeys()]);
+  return zapmailRequest(`/v3/zap-sites/${encodeURIComponent(id)}`, "PATCH", { workspaceKey, body });
 }

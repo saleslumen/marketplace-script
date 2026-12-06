@@ -1,8 +1,8 @@
 /**
- * @description Remove mailboxes on next renewal. PUT /v2/mailboxes/scheduled-removal.
+ * @description Remove mailboxes on next renewal. PUT /v3/mailboxes/scheduled-removal.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {boolean} input.remove
  * @param {string} [input.status]
  * @param {string} [input.contains]
@@ -17,6 +17,6 @@ async function scheduleMailboxRemoval(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainIds", "array");
   requireField(req, "remove", "boolean");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/mailboxes/scheduled-removal", "PUT", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/mailboxes/scheduled-removal", "PUT", { serviceProvider, workspaceKey, body });
 }

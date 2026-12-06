@@ -1,5 +1,5 @@
 /**
- * @description Get Event Types. GET /v2/webhook/events.
+ * @description List webhook event types. GET /v3/webhooks/events.
  * @param {Object} input
  * @returns {Object|string} Zapmail response body
  * @throws {Error} ZAPMAIL_INVALID_INPUT: <reason> when a required input is missing or invalid
@@ -7,5 +7,5 @@
  */
 async function listWebhookEventTypes(input) {
   inputObject(input);
-  return zapmailRequest("/v2/webhook/events", "GET");
+  return zapmailRequest("/v3/webhooks/events", "GET");
 }

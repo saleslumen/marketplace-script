@@ -4,7 +4,7 @@
  * @param {string} input.baseId
  * @param {string} input.tableIdOrName
  * @param {string} input.recordId
- * @param {"json"|"string"} [input.cellFormat] - string requires timeZone and userLocale
+ * @param {string} [input.cellFormat] - string requires timeZone and userLocale
  * @param {string} [input.timeZone]
  * @param {string} [input.userLocale]
  * @param {boolean} [input.returnFieldsByFieldId]

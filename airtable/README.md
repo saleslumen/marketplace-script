@@ -1,6 +1,6 @@
 # Airtable
 
-Airtable Web API. Each operation is one function and returns the Airtable response body. `http.js` is shared request code.
+Airtable Web API. Each operation is one function and returns the Airtable response body. An empty body returns no value. `http.js` is shared request code.
 
 Every call takes the base, table, and record ids on its input. This app does not store a base, a table, or a record.
 

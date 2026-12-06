@@ -16,7 +16,6 @@
       {
         "kind": "API_KEY",
         "key": "linear",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Linear",
         "helpText": "Paste the Linear personal API key from Settings, API. The app sends it as the Authorization header."

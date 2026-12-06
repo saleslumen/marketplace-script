@@ -1,5 +1,5 @@
 /**
- * @description Get Export Status. GET /v2/exports/status.
+ * @description Get Export Status. GET /v3/exports/status.
  * @param {Object} input
  * @param {number} input.exportId
  * @param {string} input.x-workspace-key
@@ -11,5 +11,5 @@ async function getExportStatus(input) {
   const req = inputObject(input);
   requireField(req, "exportId", "integer");
   const workspaceKey = readHeader(req, "x-workspace-key", true);
-  return zapmailRequest(withQuery("/v2/exports/status", req, ["exportId"]), "GET", { workspaceKey });
+  return zapmailRequest(withQuery("/v3/exports/status", req, ["exportId"]), "GET", { workspaceKey });
 }

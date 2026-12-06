@@ -19,7 +19,6 @@
       {
         "kind": "API_KEY",
         "key": "dynadot",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Dynadot API key",
         "helpText": "Paste the Dynadot API key from Tools, API. REST calls send it as a bearer token."
@@ -27,7 +26,6 @@
       {
         "kind": "API_KEY",
         "key": "dynadotSecret",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Dynadot API secret",
         "helpText": "Paste the Dynadot API secret from Tools, API. REST calls use it as the HMAC-SHA256 signing secret."

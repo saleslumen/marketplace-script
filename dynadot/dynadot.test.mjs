@@ -42,10 +42,13 @@ const SPECS = [
   { group: "transfers", fn: "getTransferStatus", method: "GET", pathname: "/restful/v2/domains/example.com/transfer_status", input: { domain_name: "example.com", transfer_type: "in" }, query: { transfer_type: "in" } },
   { group: "transfers", fn: "cancelTransfer", method: "POST", pathname: "/restful/v2/orders/1234567/cancel_transfer", input: { order_id: "1234567", domain_name: "example.com" }, payload: { domain_name: "example.com" } },
   { group: "contacts", fn: "createContact", method: "POST", pathname: "/restful/v2/contacts", input: { contact }, payload: { contact } },
+  { group: "contacts", fn: "getContactKycInfo", method: "GET", pathname: "/restful/v2/contacts/42/get_kyc_info", input: { contact_id: 42 }, query: {} },
+  { group: "contacts", fn: "createContactKycRequest", method: "POST", pathname: "/restful/v2/contacts/42/create_kyc_request", input: { contact_id: 42, type: "individual" }, payload: { type: "individual" } },
   { group: "orders", fn: "getOrderStatus", method: "GET", pathname: "/restful/v2/orders/0", input: { order_id: 0 }, query: {} },
   { group: "account", fn: "getAccountInfo", method: "GET", pathname: "/restful/v2/accounts/info", input: undefined, query: {} },
   { group: "folders", fn: "folderCreate", method: "POST", pathname: "/restful/v2/folders", input: { folder_name: "primary" }, payload: { folder_name: "primary" } },
   { group: "aftermarket", fn: "getListingItem", method: "GET", pathname: "/restful/v2/aftermarket/listings/example.com", input: { domain_name: "example.com", currency: "USD" }, query: { currency: "USD" } },
+  { group: "aftermarket", fn: "deleteOtherRegistrarDomain", method: "DELETE", pathname: "/restful/v2/aftermarket/other_registrar/domains/example.com", input: { domain_name: "example.com" }, query: {} },
   { group: "sitebuilders", fn: "listSiteBuilder", method: "GET", pathname: "/restful/v2/sitebuilders", input: undefined, query: {} },
   { group: "email", fn: "createEmailHosting", method: "POST", pathname: "/restful/v2/email_hosting", input: { domain_name: "example.com", email_name: "sales", username: "sales", password: "mailbox-pass" }, payload: { domain_name: "example.com", email_name: "sales", username: "sales", password: "mailbox-pass" } },
 ];
@@ -191,6 +194,8 @@ test("success JSON is returned as-is", async () => {
   const body = { code: 200, message: "Success", data: { domain_name: "example.com", note: `see ${API_SECRET}`, apikey: API_KEY, authorization: `Bearer ${API_KEY}` } };
   const { api } = loadScript({ handler: () => ({ status: 200, body }) });
   assert.deepEqual(plain(await api.getDomainInfo({ domain_name: "example.com" })), body);
+  const empty = loadScript({ handler: () => ({ status: 204, body: "" }) });
+  assert.equal(await empty.api.getAccountInfo(), undefined);
 });
 test("sandbox apiBase selects the sandbox host", async () => {
   const { api, calls } = loadScript({
@@ -219,7 +224,7 @@ test("missing credentials fail before a request and do not echo secrets", async 
 test("every REST operation is a function and API3 commands are gone", () => {
   const { api } = loadScript();
   const files = readdirSync(root).filter((file) => file.endsWith(".js") && file !== "http.js");
-  assert.equal(files.length, 160);
+  assert.equal(files.length, 163);
   files.forEach((file) => {
     const name = file.slice(0, -3);
     assert.equal(typeof api[name], "function", name);

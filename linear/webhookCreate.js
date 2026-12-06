@@ -6,7 +6,7 @@
  * @param {string[]} input.input.resourceTypes
  * @param {string} [input.input.teamId]
  * @param {boolean} [input.input.allPublicTeams]
- * @returns {Object} GraphQL data
+ * @returns {Object} GraphQL response body
  * @throws {Error} LINEAR_INVALID_INPUT when url, resourceTypes, or the team scope is missing
  * @throws {Error} LINEAR_REQUEST_FAILED: <status> <message> when Linear rejects the request
  */

@@ -1,8 +1,8 @@
 /**
- * @description Update third party account details. PUT /v2/exports/accounts/third-party.
+ * @description Update third party account details. PUT /v3/exports/accounts/third-party.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.email
  * @param {string} input.password
  * @param {string} input.app
@@ -18,6 +18,6 @@ async function updateThirdPartyAccount(input) {
   requireField(req, "email", "string");
   requireField(req, "password", "string");
   requireField(req, "app", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/exports/accounts/third-party", "PUT", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/exports/accounts/third-party", "PUT", { serviceProvider, workspaceKey, body });
 }

@@ -1,9 +1,8 @@
 /**
- * @description Deploy a Zapsite. GET /v2/zap-sites/{id}/deploy.
+ * @description Deploy a Zap Site. POST /v3/zap-sites/{id}/deploy.
  * @param {Object} input
  * @param {string} input.id
- * @param {string} input.x-workspace-id
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} [input.x-workspace-key]
  * @param {Array} input.domainIds
  * @param {boolean} input.indexing
  * @param {boolean} input.tracking
@@ -15,12 +14,11 @@
 async function deployZapSite(input) {
   const req = inputObject(input);
   const id = requiredString(req, "id");
-  const serviceProvider = readServiceProvider(req, true);
-  const workspaceId = readHeader(req, "x-workspace-id", true);
+  const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainIds", "array");
   requireField(req, "indexing", "boolean");
   requireField(req, "tracking", "boolean");
   requireField(req, "form_enabled", "boolean");
-  const body = omit(req, ["id", "serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest(`/v2/zap-sites/${encodeURIComponent(id)}/deploy`, "GET", { serviceProvider, workspaceId, body });
+  const body = omit(req, ["id", ...requestMetaKeys()]);
+  return zapmailRequest(`/v3/zap-sites/${encodeURIComponent(id)}/deploy`, "POST", { workspaceKey, body });
 }

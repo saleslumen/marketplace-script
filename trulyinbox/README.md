@@ -18,7 +18,7 @@ This app has no installation settings. `workspaceId` is the numeric TrulyInbox w
 
 | Function | Method and path | Required inputs |
 | --- | --- | --- |
-| `health` | `GET /v2/health` | none |
+| `health` | `GET /v1/health` | none |
 | `getRateLimitStatus` | `GET /v2/workspaces/{workspaceId}/rate-limit` | `workspaceId` |
 | `getBulkEmailAccountStatus` | `POST /v2/workspaces/{workspaceId}/accounts/bulk-status` | `workspaceId`, `accountIds` |
 | `bulkUpdateAccountTags` | `POST /v2/workspaces/{workspaceId}/accounts/bulk/tags` | `workspaceId`, `ids` |

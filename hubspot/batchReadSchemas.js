@@ -4,8 +4,8 @@
  * @param {boolean} input.includeAssociationDefinitions
  * @param {boolean} input.includeAuditMetadata
  * @param {boolean} input.includePropertyDefinitions
- * @param {Object[]} input.inputs
- * @returns {Object} HubSpot response body. An empty 2xx body is {}.
+ * @param {string[]} input.inputs
+ * @returns {Object} HubSpot response body. An empty 2xx body returns no value.
  * @throws {Error} HUBSPOT_INVALID_INPUT: <reason> when a required input is missing
  * @throws {Error} HUBSPOT_NOT_CONFIGURED when apiVersion is invalid
  * @throws {Error} AUTH_NOT_CONNECTED when HubSpot is not connected
@@ -16,6 +16,9 @@ async function batchReadSchemas(input) {
   requiredBoolean(req, "includeAssociationDefinitions");
   requiredBoolean(req, "includeAuditMetadata");
   requiredBoolean(req, "includePropertyDefinitions");
-  requiredArray(req, "inputs");
+  req.inputs = requiredArray(req, "inputs").map((item, index) => {
+    if (typeof item !== "string" || !item.trim()) throw new Error(`HUBSPOT_INVALID_INPUT: inputs[${index}] is required`);
+    return item.trim();
+  });
   return requestJson(`/crm-object-schemas/${configuredApiVersion()}/schemas/batch/read`, "POST", bodyFrom(req, []));
 }

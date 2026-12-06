@@ -18,7 +18,6 @@
       {
         "kind": "OAUTH",
         "key": "azure",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Azure OpenAI",
         "helpText": "Connect the Microsoft user this app uses for Azure OpenAI. The installation supplies the resource endpoint.",
@@ -44,6 +43,33 @@
           "key": "apiVersion",
           "type": "string",
           "required": false
+        }
+      ]
+    }
+  },
+  "agentModels": {
+    "agentGenerate": {
+      "configurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "max_completion_tokens": { "type": "integer", "minimum": 1 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+          "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
+          "reasoning_effort": { "type": "string", "enum": ["low", "medium", "high"] },
+          "seed": { "type": "integer" },
+          "presence_penalty": { "type": "number", "minimum": -2, "maximum": 2 },
+          "frequency_penalty": { "type": "number", "minimum": -2, "maximum": 2 },
+          "user": { "type": "string" }
+        }
+      },
+      "connectionKeys": ["azure"],
+      "externalRequests": [
+        {
+          "originConfigurationKey": "endpoint",
+          "method": "POST",
+          "pathPrefix": "/openai/deployments"
         }
       ]
     }

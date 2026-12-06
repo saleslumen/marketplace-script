@@ -1,8 +1,8 @@
 /**
- * @description Remove catch all emails. DELETE /v2/domains/catch-all.
+ * @description Remove catch all emails. DELETE /v3/domains/catch-all.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainIds
  * @param {string} input.contains
  * @param {Array} input.tagIds
@@ -19,6 +19,6 @@ async function removeCatchAllEmails(input) {
   requireField(req, "contains", "string");
   requireField(req, "tagIds", "array");
   requireField(req, "status", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/catch-all", "DELETE", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/catch-all", "DELETE", { serviceProvider, workspaceKey, body });
 }

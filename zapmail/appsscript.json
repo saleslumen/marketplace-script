@@ -16,7 +16,6 @@
       {
         "kind": "API_KEY",
         "key": "zapmail",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Zapmail",
         "helpText": "Paste the Zapmail API key from Dashboard, Settings, Integrations, API. The app sends it as the x-auth-zapmail header."

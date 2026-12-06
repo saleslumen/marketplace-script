@@ -1,12 +1,12 @@
 # AI Ark
 
-AI Ark API. Each operation is one function and returns the AI Ark response body. `http.js` is shared request code.
+AI Ark API. Each operation is one function and returns the AI Ark response body. An empty body returns no value. `http.js` is shared request code.
 
 ## Connection
 
 The connection kind is `API_KEY`. The connection key is `aiark`. The display label is `AI Ark`. Authorization mode is `USER`, and the connection is required.
 
-Paste the AI Ark API key from the API Management Dashboard. The app sends it as the `X-TOKEN` header. The app calls `https://api.ai-ark.com`.
+Paste the AI Ark API key from the API Management Dashboard. The app sends it as the `X-TOKEN` header. The app calls `https://api.ai-ark.com/api/developer-portal`.
 
 ## Configuration
 
@@ -19,6 +19,7 @@ This app has no installation settings.
 | `searchPeople` | Search people. |
 | `previewPeople` | Preview people that match a filter. |
 | `searchCompanies` | Search companies, including lookalike seeds. |
+| `searchJobPosts` | Search job posts by job and company filters. |
 | `createOrUpdateList` | Create or update a list of people or company ids. |
 | `exportSinglePerson` | Export one person with email by id or profile url. |
 | `exportSinglePersonV2` | Export one person with email. A miss returns HTTP 200 and `data` null. |
@@ -35,7 +36,7 @@ This app has no installation settings.
 | `findMobilePhone` | Find a mobile phone by profile url, or by domain and name. |
 | `findMobilePhoneV2` | Find a mobile phone. A miss returns HTTP 200 and `data` null. |
 | `analyzePersonality` | Return a personality analysis for a profile url. |
-| `reversePeopleLookup` | Look up a person from an email address. |
+| `reversePeopleLookup` | Look up a person from an email address or E.164 mobile number. |
 | `fetchCredit` | Read the remaining credit balance. |
 
 The JSDoc on each function is the parameter and error contract.

@@ -1,5 +1,5 @@
 /**
- * @description Deprecated. Verify Name Server Propagation. POST /v2/domains/name-servers/verify.
+ * @description Deprecated. Verify Name Server Propagation. POST /v3/domains/name-servers/verify.
  * @param {Object} input
  * @param {string} [input.domainName]
  * @returns {Object|string} Zapmail response body
@@ -8,6 +8,6 @@
  */
 async function verifyNameServers(input) {
   const req = inputObject(input);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/name-servers/verify", "POST", { body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/name-servers/verify", "POST", { body });
 }

@@ -5,7 +5,6 @@
  * @param {string} input.body[].account_id Client-assigned identifier.
  * @param {string} input.body[].email_address Mailbox address.
  * @param {string} input.body[].display_name Sender display name.
- * @param {Object} [input.body[].sender_info] Nested sender identity.
  * @param {string} [input.body[].given_name] Given name.
  * @param {string} [input.body[].family_name] Family name.
  * @param {string} [input.body[].email_signature] Email signature.

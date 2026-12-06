@@ -1,8 +1,8 @@
 /**
- * @description Add Domain forwarding. POST /v2/domains/forwarding.
+ * @description Add Domain forwarding. POST /v3/domains/forwarding.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainIds
  * @param {string} input.forwardTo
  * @param {string} input.contains
@@ -19,6 +19,6 @@ async function addDomainForwarding(input) {
   requireField(req, "forwardTo", "string");
   requireField(req, "contains", "string");
   requireField(req, "tagIds", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/forwarding", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/forwarding", "POST", { serviceProvider, workspaceKey, body });
 }

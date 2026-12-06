@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string} input.baseId
  * @param {string} input.pageBundleId
- * @param {Array<"collaborators"|"inviteLinks">} [input.include]
+ * @param {Array<string>} [input.include]
  * @returns {Object} interface id, baseId, createdTime, name, and permissionLevel
  * @throws {Error} AIRTABLE_INVALID_INPUT when a required input is missing
  * @throws {Error} AIRTABLE_REQUEST_FAILED: <status> <message> when Airtable rejects the request

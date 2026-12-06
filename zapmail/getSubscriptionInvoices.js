@@ -1,5 +1,5 @@
 /**
- * @description get invoices for subscription. POST /v2/payment/invoices.
+ * @description Get subscription invoice URL. POST /v3/wallet/invoices.
  * @param {Object} input
  * @param {string} input.subscriptionId
  * @returns {Object|string} Zapmail response body
@@ -9,6 +9,6 @@
 async function getSubscriptionInvoices(input) {
   const req = inputObject(input);
   requireField(req, "subscriptionId", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/payment/invoices", "POST", { body });
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest("/v3/wallet/invoices", "POST", { body });
 }

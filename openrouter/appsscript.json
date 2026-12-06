@@ -16,11 +16,51 @@
       {
         "kind": "API_KEY",
         "key": "openrouter",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "OpenRouter",
         "helpText": "Paste the OpenRouter API key. The app sends it as a bearer token."
+      },
+      {
+        "kind": "API_KEY",
+        "key": "openrouterManagement",
+        "required": false,
+        "displayLabel": "OpenRouter management key",
+        "helpText": "Optional. Required only for getCredits. The app sends it as a bearer token."
       }
     ]
+  },
+  "agentModels": {
+    "agentGenerate": {
+      "configurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "max_tokens": { "type": "integer" },
+          "max_completion_tokens": { "type": "integer" },
+          "temperature": { "type": "number" },
+          "top_p": { "type": "number" },
+          "top_k": { "type": "integer" },
+          "min_p": { "type": "number" },
+          "top_a": { "type": "number" },
+          "seed": { "type": "integer" },
+          "reasoning": { "type": "object", "additionalProperties": true },
+          "reasoning_effort": { "type": "string" },
+          "presence_penalty": { "type": "number" },
+          "frequency_penalty": { "type": "number" },
+          "repetition_penalty": { "type": "number" },
+          "user": { "type": "string" },
+          "provider": { "type": "object", "additionalProperties": true }
+        },
+        "additionalProperties": false
+      },
+      "connectionKeys": ["openrouter"],
+      "externalRequests": [
+        {
+          "origin": "https://openrouter.ai",
+          "method": "POST",
+          "pathPrefix": "/api/v1/chat/completions"
+        }
+      ]
+    }
   }
 }

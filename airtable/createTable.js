@@ -4,7 +4,7 @@
  * @param {string} input.baseId
  * @param {string} input.name
  * @param {string} [input.description] - Non-empty and at most 20000 characters
- * @param {Array<{name: string, type: string, description?: string, options?: Object}>} input.fields - At least one field
+ * @param {Array<{name: string, type: string, description: string, options: Object}>} input.fields - At least one field
  * @returns {Object} table schema, including id, primaryFieldId, fields, and views
  * @throws {Error} AIRTABLE_INVALID_INPUT when a required input or documented limit is violated
  * @throws {Error} AIRTABLE_REQUEST_FAILED: <status> <message> when Airtable rejects the request

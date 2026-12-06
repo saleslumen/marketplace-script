@@ -16,7 +16,6 @@
       {
         "kind": "API_KEY",
         "key": "browserbase",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Browserbase",
         "helpText": "Paste the Browserbase API key. The app sends it as the X-BB-API-Key header."

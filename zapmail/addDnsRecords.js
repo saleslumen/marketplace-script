@@ -1,8 +1,8 @@
 /**
- * @description Add dns records. POST /v2/dns.
+ * @description Add dns records. POST /v3/dns.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.assignedDomainId
  * @param {Array} input.records
  * @returns {Object|string} Zapmail response body
@@ -15,6 +15,6 @@ async function addDnsRecords(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "assignedDomainId", "string");
   requireField(req, "records", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/dns", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/dns", "POST", { serviceProvider, workspaceKey, body });
 }

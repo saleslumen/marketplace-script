@@ -1,5 +1,5 @@
 /**
- * @description Update a Specific Endpoint. PATCH /v2/webhooks/endpoints/{id}.
+ * @description Update a Specific Endpoint. PATCH /v3/webhooks/endpoints/{id}.
  * @param {Object} input
  * @param {string} input.id
  * @param {string} input.url
@@ -15,6 +15,6 @@ async function updateWebhookEndpoint(input) {
   requireField(req, "url", "string");
   requireField(req, "enabled_events", "array");
   requireField(req, "status", "string");
-  const body = omit(req, ["id", "serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest(`/v2/webhooks/endpoints/${encodeURIComponent(id)}`, "PATCH", { body });
+  const body = omit(req, ["id", "serviceProvider", "x-workspace-key"]);
+  return zapmailRequest(`/v3/webhooks/endpoints/${encodeURIComponent(id)}`, "PATCH", { body });
 }

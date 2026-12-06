@@ -1,8 +1,8 @@
 /**
- * @description Move Domains Across workspace. POST /v2/domains/move-workspace. serviceProvider is sent as x-service-provider and in the JSON body.
+ * @description Move domains to another workspace. POST /v3/domains/move-workspace. serviceProvider is sent in the JSON body.
  * @param {Object} input
  * @param {string} input.x-workspace-key
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} input.serviceProvider
  * @param {Array} input.domainIds
  * @param {string} input.workspaceId
  * @returns {Object|string} Zapmail response body
@@ -15,6 +15,6 @@ async function moveDomains(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", true);
   requireField(req, "domainIds", "array");
   requireField(req, "workspaceId", "string");
-  const body = omit(req, ["x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/move-workspace", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["x-workspace-key", "workspaceIds"]);
+  return zapmailRequest("/v3/domains/move-workspace", "POST", { workspaceKey, body });
 }

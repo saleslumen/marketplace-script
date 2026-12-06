@@ -1,5 +1,5 @@
 /**
- * @description Get subscriptions. GET /v2/placement-tests/subscriptions.
+ * @description Get subscriptions. GET /v3/placement-tests/subscriptions.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
  * @returns {Object|string} Zapmail response body
@@ -9,5 +9,5 @@
 async function listPlacementTestSubscriptions(input) {
   const req = inputObject(input);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  return zapmailRequest("/v2/placement-tests/subscriptions", "GET", { workspaceKey });
+  return zapmailRequest("/v3/placement-tests/subscriptions", "GET", { workspaceKey });
 }

@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string[]} input.entity_ids
  * @param {string[]} input.label_names
- * @param {"contacts"|"accounts"} input.modality
+ * @param {string} input.modality
  * @param {boolean} [input.async]
  * @returns {Object} Apollo response body.
  * @throws {Error} APOLLO_INVALID_INPUT when entity_ids, label_names, or modality is missing or invalid.

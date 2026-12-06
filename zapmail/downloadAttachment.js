@@ -1,8 +1,8 @@
 /**
- * @description Download Attachment. POST /v2/onebox/download-attachment.
+ * @description Download Zapbox attachment. POST /v3/onebox/download-attachment.
  * @param {Object} input
- * @param {string} [input.x-workspace-id]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.workspaceIds]
+ * @param {string} [input.serviceProvider] GMAIL or OUTLOOK
  * @param {string} input.attachmentId
  * @param {string} input.provider
  * @param {string} input.messageId
@@ -14,13 +14,14 @@
  */
 async function downloadAttachment(input) {
   const req = inputObject(input);
-  const serviceProvider = readServiceProvider(req, false);
-  const workspaceId = readHeader(req, "x-workspace-id", false);
+  readZapboxServiceProvider(req, false);
+  readWorkspaceIds(req);
   requireField(req, "attachmentId", "string");
   requireField(req, "provider", "string");
   requireField(req, "messageId", "string");
   requireField(req, "account", "string");
   requireField(req, "filename", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/onebox/download-attachment", "POST", { serviceProvider, workspaceId, body });
+  const path = withZapboxQuery("/v3/onebox/download-attachment", req, []);
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest(path, "POST", { body });
 }

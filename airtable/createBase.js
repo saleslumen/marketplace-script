@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string} input.name
  * @param {string} input.workspaceId
- * @param {Array<{name: string, description?: string, fields: Array<{name: string, type: string, description?: string, options?: Object}>}>} input.tables - At least one table, each with at least one field
+ * @param {Array<{name: string, description: string, fields: Array<{name: string, type: string, description: string, options: Object}>}>} input.tables - At least one table, each with at least one field
  * @returns {Object} id and tables
  * @throws {Error} AIRTABLE_INVALID_INPUT when a required input is missing
  * @throws {Error} AIRTABLE_REQUEST_FAILED: <status> <message> when Airtable rejects the request

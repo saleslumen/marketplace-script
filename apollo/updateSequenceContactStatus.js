@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string[]} input.emailer_campaign_ids[]
  * @param {string[]} input.contact_ids[]
- * @param {"mark_as_finished"|"remove"|"stop"} input.mode
+ * @param {string} input.mode
  * @returns {Object} Apollo response body.
  * @throws {Error} APOLLO_INVALID_INPUT when a required list is missing or mode is not mark_as_finished, remove, or stop.
  * @throws {Error} APOLLO_REQUEST_FAILED: <status> <message> when Apollo returns a non-2xx response.

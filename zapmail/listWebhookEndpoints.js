@@ -1,5 +1,5 @@
 /**
- * @description Get Webhook Endpoints/Destinations. GET /v2/webhooks/endpoints.
+ * @description Get Webhook Endpoints/Destinations. GET /v3/webhooks/endpoints.
  * @param {Object} input
  * @returns {Object|string} Zapmail response body
  * @throws {Error} ZAPMAIL_INVALID_INPUT: <reason> when a required input is missing or invalid
@@ -7,5 +7,5 @@
  */
 async function listWebhookEndpoints(input) {
   inputObject(input);
-  return zapmailRequest("/v2/webhooks/endpoints", "GET");
+  return zapmailRequest("/v3/webhooks/endpoints", "GET");
 }

@@ -1,5 +1,5 @@
 /**
- * @description Update Domain Renewal Settings. POST /v2/workspaces/update-domain-renewal-settings.
+ * @description Update Domain Renewal Settings. POST /v3/workspaces/update-domain-renewal-settings.
  * @param {Object} input
  * @param {string} input.x-workspace-key
  * @param {boolean} input.domainRenewalSettings
@@ -11,6 +11,6 @@ async function updateDomainRenewalSettings(input) {
   const req = inputObject(input);
   const workspaceKey = readHeader(req, "x-workspace-key", true);
   requireField(req, "domainRenewalSettings", "boolean");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/workspaces/update-domain-renewal-settings", "POST", { workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/workspaces/update-domain-renewal-settings", "POST", { workspaceKey, body });
 }

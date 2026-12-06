@@ -1,5 +1,5 @@
 /**
- * @description Get Prewarm Subscriptions. GET /v2/prewarmed-domains/subscriptions.
+ * @description Get Prewarm Subscriptions. GET /v3/prewarmed-domains/subscriptions.
  * @param {Object} input
  * @param {string} [input.status]
  * @param {string} [input.page]
@@ -10,5 +10,5 @@
  */
 async function listPrewarmedSubscriptions(input) {
   const req = inputObject(input);
-  return zapmailRequest(withQuery("/v2/prewarmed-domains/subscriptions", req, ["status", "page", "limit"]), "GET");
+  return zapmailRequest(withQuery("/v3/prewarmed-domains/subscriptions", req, ["status", "page", "limit"]), "GET");
 }

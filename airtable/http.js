@@ -49,7 +49,7 @@ const airtableRequest = async (path, method = "GET", body, request = {}) => {
   const status = response.getResponseCode();
   const text = response.getContentText();
   if (status < 200 || status >= 300) throw new Error(`AIRTABLE_REQUEST_FAILED: ${status} ${airtableFailureMessage(text)}`);
-  return text.trim() ? JSON.parse(text) : {};
+  return text.trim() ? JSON.parse(text) : undefined;
 };
 const tablePath = (baseId, tableName, suffix = "") =>
   `/${encodeURIComponent(baseId)}/${encodeURIComponent(tableName)}${suffix}`;
@@ -252,13 +252,14 @@ const buildListRecordsQuery = (input) => {
     pushQuery(parts, "cellFormat", format.cellFormat);
     body.cellFormat = format.cellFormat;
   }
+  const formatParts = [];
   if (format.timeZone) {
     pushQuery(parts, "timeZone", format.timeZone);
-    body.timeZone = format.timeZone;
+    pushQuery(formatParts, "timeZone", format.timeZone);
   }
   if (format.userLocale) {
     pushQuery(parts, "userLocale", format.userLocale);
-    body.userLocale = format.userLocale;
+    pushQuery(formatParts, "userLocale", format.userLocale);
   }
   const fields = optionalStringList(input.fields, "fields");
   if (fields) {
@@ -280,7 +281,11 @@ const buildListRecordsQuery = (input) => {
     pushQueryList(parts, "recordMetadata", recordMetadata);
     body.recordMetadata = recordMetadata;
   }
-  return { query: parts.length ? `?${parts.join("&")}` : "", body };
+  return {
+    query: parts.length ? `?${parts.join("&")}` : "",
+    formatQuery: formatParts.length ? `?${formatParts.join("&")}` : "",
+    body,
+  };
 };
 const buildRecordReadQuery = (input) => {
   const parts = [];

@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string} input.baseId
  * @param {string} input.tableIdOrName
- * @param {Array<{id?: string, fields: Object}>} input.records - 1 to 10 records. id is required unless performUpsert is set. fields is required.
+ * @param {Array<{id: string, fields: Object}>} input.records - 1 to 10 records. id is required unless performUpsert is set. fields is required.
  * @param {{fieldsToMergeOn: string[]}} [input.performUpsert] - 1 to 3 field names or ids. Records without id match on these fields.
  * @param {boolean} [input.typecast]
  * @param {boolean} [input.returnFieldsByFieldId]

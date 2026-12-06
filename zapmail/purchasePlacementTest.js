@@ -1,8 +1,8 @@
 /**
- * @description Purchase Placement Test. POST /v2/placement-tests/purchase.
+ * @description Purchase Placement Test. POST /v3/placement-tests/purchase.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.placementType
  * @param {string} input.testName
  * @param {Array} input.mailboxIds
@@ -19,6 +19,6 @@ async function purchasePlacementTest(input) {
   requireField(req, "testName", "string");
   requireField(req, "mailboxIds", "array");
   requireField(req, "seedAccounts", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/placement-tests/purchase", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/placement-tests/purchase", "POST", { serviceProvider, workspaceKey, body });
 }

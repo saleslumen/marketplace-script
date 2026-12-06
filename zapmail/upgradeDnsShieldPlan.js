@@ -1,8 +1,8 @@
 /**
- * @description Upgrade DNS Shield LTD Plan. POST /v2/dns-shield/upgrade-plan.
+ * @description Upgrade DNS Shield LTD Plan. POST /v3/dns-shield/upgrade-plan.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.subscriptionId
  * @param {string} input.newPlanName
  * @returns {Object|string} Zapmail response body
@@ -15,6 +15,6 @@ async function upgradeDnsShieldPlan(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "subscriptionId", "string");
   requireField(req, "newPlanName", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/dns-shield/upgrade-plan", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/dns-shield/upgrade-plan", "POST", { serviceProvider, workspaceKey, body });
 }

@@ -1,8 +1,8 @@
 /**
- * @description Upgrade existing subscription. POST /v2/subscriptions/upgrade.
+ * @description Upgrade existing subscription. POST /v3/subscriptions/upgrade.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.lookupKey
  * @param {string} input.subscriptionId
  * @returns {Object|string} Zapmail response body
@@ -15,6 +15,6 @@ async function upgradeSubscription(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "lookupKey", "string");
   requireField(req, "subscriptionId", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/subscriptions/upgrade", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/subscriptions/upgrade", "POST", { serviceProvider, workspaceKey, body });
 }

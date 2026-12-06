@@ -1,8 +1,8 @@
 /**
- * @description Enable email forwarding. POST /v2/domains/email-forwarding.
+ * @description Enable email forwarding. POST /v3/domains/email-forwarding.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainIds
  * @param {string} input.email
  * @param {string} input.contains
@@ -21,6 +21,6 @@ async function enableEmailForwarding(input) {
   requireField(req, "contains", "string");
   requireField(req, "status", "array");
   requireField(req, "tagIds", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/email-forwarding", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/email-forwarding", "POST", { serviceProvider, workspaceKey, body });
 }

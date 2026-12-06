@@ -4,6 +4,7 @@
  * @param {string} input.sObject Object API name
  * @param {string} input.id Record id
  * @param {string} input.relationshipName Relationship name
+ * @param {string} [input.fields] Comma-separated field list
  * @returns {Object} Salesforce relationship response
  * @throws {SALESFORCE_INVALID_INPUT} sObject, id, or relationshipName is missing
  * @throws {SALESFORCE_NOT_CONFIGURED} instanceUrl is missing or invalid, or apiVersion is invalid
@@ -12,5 +13,6 @@
  */
 async function getSObjectRelationship(input) {
   const req = requireInput(input);
-  return dataRequest(sObjectPath(req.sObject, `/${encodeURIComponent(requireId(req.id))}/${encodeURIComponent(requireApiName(req.relationshipName, "relationshipName"))}`), "GET");
+  const fields = optionalText(req.fields, "fields");
+  return dataRequest(sObjectPath(req.sObject, `/${encodeURIComponent(requireId(req.id))}/${encodeURIComponent(requireApiName(req.relationshipName, "relationshipName"))}`), "GET", undefined, fields === undefined ? undefined : { fields });
 }

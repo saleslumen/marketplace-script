@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string} input.id Issue id or identifier such as BLA-123
  * @param {Object} input.input IssueUpdateInput
- * @returns {Object} GraphQL data
+ * @returns {Object} GraphQL response body
  * @throws {Error} LINEAR_INVALID_INPUT when id or input is missing
  * @throws {Error} LINEAR_REQUEST_FAILED: <status> <message> when Linear rejects the request
  */

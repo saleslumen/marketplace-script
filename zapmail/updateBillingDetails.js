@@ -1,8 +1,8 @@
 /**
- * @description Update Billing Details. PUT /v2/billing.
+ * @description Update Billing Details. PUT /v3/billing.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.firstName
  * @param {string} input.lastName
  * @param {string} input.company
@@ -37,6 +37,6 @@ async function updateBillingDetails(input) {
   requireField(req, "phoneCc", "string");
   requireField(req, "phone", "string");
   requireField(req, "workspaceId", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/billing", "PUT", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/billing", "PUT", { serviceProvider, workspaceKey, body });
 }

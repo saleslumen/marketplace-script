@@ -57,11 +57,13 @@ test("people and organization calls use documented names and return the Apollo b
   });
   const searched = await script.api.searchPeople({
     "person_titles[]": ["VP Sales"],
+    "person_not_titles[]": ["Intern"],
     person_titles: ["ignored"],
     include_similar_titles: false,
     page: 2,
     per_page: 10,
     "revenue_range[min]": 1000000,
+    "organization_industry_tag_ids[]": ["tag-1"],
   });
   assert.equal(JSON.stringify(searched), JSON.stringify({ total_entries: 1, people: [people] }));
   const search = parsedUrl(script.calls[0].url);
@@ -71,6 +73,8 @@ test("people and organization calls use documented names and return the Apollo b
   assert.equal(script.calls[0].headers["X-Api-Key"], API_KEY);
   assert.equal(search.origin + search.pathname, "https://api.apollo.io/api/v1/mixed_people/api_search");
   assert.deepEqual(search.searchParams.getAll("person_titles[]"), ["VP Sales"]);
+  assert.deepEqual(search.searchParams.getAll("person_not_titles[]"), ["Intern"]);
+  assert.deepEqual(search.searchParams.getAll("organization_industry_tag_ids[]"), ["tag-1"]);
   assert.equal(search.searchParams.get("person_titles"), null);
   assert.equal(search.searchParams.get("include_similar_titles"), "false");
   assert.equal(search.searchParams.get("page"), "2");
@@ -96,10 +100,15 @@ test("people and organization calls use documented names and return the Apollo b
   assert.equal(bulkUrl.searchParams.get("reveal_phone_number"), "true");
   assert.equal(bulkUrl.searchParams.get("poll_only"), "true");
   assert.deepEqual(JSON.parse(script.calls[2].payload), { details: [{ id: "person-1", domain: "example.com" }] });
-  const organizations = await script.api.searchOrganizations({ "q_organization_name": "Apollo", page: 1 });
+  const organizations = await script.api.searchOrganizations({
+    "q_organization_name": "Apollo",
+    "organization_naics_codes[]": ["541511"],
+    page: 1,
+  });
   assert.equal(JSON.stringify(organizations), JSON.stringify({ organizations: [{ id: "org-1" }], pagination: { page: 1 } }));
   assert.equal(parsedUrl(script.calls[3].url).pathname, "/api/v1/mixed_companies/search");
   assert.equal(parsedUrl(script.calls[3].url).searchParams.get("q_organization_name"), "Apollo");
+  assert.deepEqual(parsedUrl(script.calls[3].url).searchParams.getAll("organization_naics_codes[]"), ["541511"]);
   assert.equal(script.calls[3].payload, undefined);
   const organization = await script.api.enrichOrganization({ domain: "apollo.io", name: "Apollo" });
   assert.equal(JSON.stringify(organization), JSON.stringify({ organization: { id: "org-1", primary_domain: "apollo.io" } }));
@@ -197,9 +206,12 @@ test("records, sequences, workspace, and usage calls keep Apollo paths and bodie
   assert.equal(script.calls[17].method, "POST");
   assert.equal(script.calls[17].url, "https://api.apollo.io/api/v1/usage_stats/api_usage_stats");
   assert.equal(script.calls[17].payload, undefined);
-  await script.api.getCreditUsageStats();
-  assert.equal(script.calls[18].url, "https://api.apollo.io/api/v1/usage_stats/credit_usage_stats");
+  await script.api.getApiUsageStats({ "endpoints[]": ["api/v1/contacts", "search"] });
+  assert.equal(script.calls[18].url, "https://api.apollo.io/api/v1/usage_stats/api_usage_stats?endpoints%5B%5D=api%2Fv1%2Fcontacts&endpoints%5B%5D=search");
   assert.equal(script.calls[18].payload, undefined);
+  await script.api.getCreditUsageStats();
+  assert.equal(script.calls[19].url, "https://api.apollo.io/api/v1/usage_stats/credit_usage_stats");
+  assert.equal(script.calls[19].payload, undefined);
 });
 
 test("validation fails before a request and Apollo errors omit the API key", async () => {
@@ -262,7 +274,7 @@ test("added endpoints use the documented method and path", async () => {
     ["listContactDeals", { contact_id: "contact-1" }, "POST", "/api/v1/contacts/contact-1/opportunities"],
     ["listEmailSchedules", null, "GET", "/api/v1/emailer_schedules"],
     ["createDeal", { name: "Expansion" }, "POST", "/api/v1/opportunities", null, { name: "Expansion" }],
-    ["listDeals", { page: 1 }, "GET", "/api/v1/opportunities/search", { page: "1" }],
+    ["listDeals", { page: 1, q_opportunity_name: "Expansion", opportunity_is_closed: false, "opportunity_amount_range[min]": 1000 }, "GET", "/api/v1/opportunities/search", { page: "1", q_opportunity_name: "Expansion", opportunity_is_closed: "false", "opportunity_amount_range[min]": "1000" }],
     ["getDeal", { opportunity_id: "deal-1" }, "GET", "/api/v1/opportunities/deal-1"],
     ["updateDeal", { opportunity_id: "deal-1", name: "Expansion" }, "PATCH", "/api/v1/opportunities/deal-1", null, { name: "Expansion" }],
     ["listDealStages", null, "GET", "/api/v1/opportunity_stages"],
@@ -344,6 +356,11 @@ test("added endpoints reject invalid input before the request", async () => {
   await reject(() => script.api.pollWebhookResult({ request_id: 15 }), /APOLLO_INVALID_INPUT: request_id must be a decimal string/);
   await reject(() => script.api.listFields({ source: "all" }), /APOLLO_INVALID_INPUT: source must be system, custom, or crm_synced/);
   assert.equal(script.calls.length, 0);
+});
+
+test("an empty 2xx body returns no value", async () => {
+  const script = loadScript(() => ({ status: 204, body: "" }));
+  assert.equal(await script.api.listCustomFields(), undefined);
 });
 
 test("public functions are the operations table", () => {

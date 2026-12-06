@@ -5,7 +5,7 @@
  * @param {boolean} [input.dnssec_multi_signer]
  * @param {boolean} [input.dnssec_presigned]
  * @param {boolean} [input.dnssec_use_nsec3]
- * @param {"active"|"disabled"} [input.status]
+ * @param {string} [input.status]
  * @returns {Object} Cloudflare response body
  * @throws {Error} CLOUDFLARE_INVALID_INPUT: <reason> when a required input is missing
  * @throws {Error} CLOUDFLARE_REQUEST_FAILED: <status> <first error message> when Cloudflare returns a non-2xx status

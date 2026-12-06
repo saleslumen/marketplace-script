@@ -1,8 +1,8 @@
 /**
- * @description Cancel Subscription. POST /v2/placement-tests/cancel-subscription.
+ * @description Cancel Subscription. POST /v3/placement-tests/cancel-subscription.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.subscriptionId
  * @param {boolean} input.revertCancellation
  * @returns {Object|string} Zapmail response body
@@ -15,6 +15,6 @@ async function cancelPlacementTestSubscription(input) {
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "subscriptionId", "string");
   requireField(req, "revertCancellation", "boolean");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/placement-tests/cancel-subscription", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/placement-tests/cancel-subscription", "POST", { serviceProvider, workspaceKey, body });
 }

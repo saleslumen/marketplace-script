@@ -11,7 +11,7 @@
  * @param {number} [input.last]
  * @param {string} [input.orderBy] PaginationOrderBy: createdAt or updatedAt
  * @param {string} [input.teamId] Team UUID used to boost results
- * @returns {Object} GraphQL data
+ * @returns {Object} GraphQL response body
  * @throws {Error} LINEAR_INVALID_INPUT when term is missing
  * @throws {Error} LINEAR_REQUEST_FAILED: <status> <message> when Linear rejects the request
  */

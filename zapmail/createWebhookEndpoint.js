@@ -1,5 +1,5 @@
 /**
- * @description Create New Webhook Endpoint/Destination. POST /v2/webhooks/endpoints.
+ * @description Create New Webhook Endpoint/Destination. POST /v3/webhooks/endpoints.
  * @param {Object} input
  * @param {string} input.url
  * @param {Array} input.enabled_events
@@ -11,6 +11,6 @@ async function createWebhookEndpoint(input) {
   const req = inputObject(input);
   requireField(req, "url", "string");
   requireField(req, "enabled_events", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/webhooks/endpoints", "POST", { body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/webhooks/endpoints", "POST", { body });
 }

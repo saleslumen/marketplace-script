@@ -1,5 +1,5 @@
 /**
- * @description Revoke invitation. DELETE /v2/workspaces/invitations.
+ * @description Revoke invitation. DELETE /v3/workspaces/invitations.
  * @param {Object} input
  * @param {string} input.invitationId
  * @param {string} [input.x-workspace-key]
@@ -11,5 +11,5 @@ async function revokeWorkspaceInvitation(input) {
   const req = inputObject(input);
   requireField(req, "invitationId", "string");
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  return zapmailRequest(withQuery("/v2/workspaces/invitations", req, ["invitationId"]), "DELETE", { workspaceKey });
+  return zapmailRequest(withQuery("/v3/workspaces/invitations", req, ["invitationId"]), "DELETE", { workspaceKey });
 }

@@ -1,5 +1,5 @@
 /**
- * @description Assign prewarmed mailboxes. POST /v2/prewarmed-domains/assign.
+ * @description Assign prewarmed mailboxes. POST /v3/prewarmed-domains/assign.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
  * @param {Array} input.domainIds
@@ -11,6 +11,6 @@ async function assignPrewarmedMailboxes(input) {
   const req = inputObject(input);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainIds", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/prewarmed-domains/assign", "POST", { workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/prewarmed-domains/assign", "POST", { workspaceKey, body });
 }

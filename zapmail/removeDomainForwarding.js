@@ -1,8 +1,7 @@
 /**
- * @description Remove Domain Forwarding. POST /v2/domains/remove-forwarding.
+ * @description Remove domain forwarding. POST /v3/domains/remove-forwarding.
  * @param {Object} input
- * @param {string} [input.x-workspace-id]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.x-workspace-key]
  * @param {string} input.domainId
  * @returns {Object|string} Zapmail response body
  * @throws {Error} ZAPMAIL_INVALID_INPUT: <reason> when a required input is missing or invalid
@@ -10,9 +9,8 @@
  */
 async function removeDomainForwarding(input) {
   const req = inputObject(input);
-  const serviceProvider = readServiceProvider(req, false);
-  const workspaceId = readHeader(req, "x-workspace-id", false);
+  const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainId", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/remove-forwarding", "POST", { serviceProvider, workspaceId, body });
+  const body = omit(req, requestMetaKeys());
+  return zapmailRequest("/v3/domains/remove-forwarding", "POST", { workspaceKey, body });
 }

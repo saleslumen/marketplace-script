@@ -177,7 +177,7 @@ const aiarkRequest = async (path, method = "GET", body) => {
   const status = response.getResponseCode();
   const text = response.getContentText();
   if (status < 200 || status >= 300) throw new Error(`AIARK_REQUEST_FAILED: ${status} ${aiarkFailureMessage(text, apiKey)}`);
-  if (!text || !String(text).trim()) return {};
+  if (!text || !String(text).trim()) return undefined;
   try {
     return JSON.parse(text);
   } catch (_error) {

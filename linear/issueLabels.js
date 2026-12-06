@@ -8,7 +8,7 @@
  * @param {boolean} [input.includeArchived]
  * @param {number} [input.last]
  * @param {string} [input.orderBy] PaginationOrderBy: createdAt or updatedAt
- * @returns {Object} GraphQL data
+ * @returns {Object} GraphQL response body
  * @throws {Error} LINEAR_INVALID_INPUT when input is not an object
  * @throws {Error} LINEAR_REQUEST_FAILED: <status> <message> when Linear rejects the request
  */

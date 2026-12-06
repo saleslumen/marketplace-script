@@ -1,6 +1,6 @@
 const OPENROUTER_API_BASE = "https://openrouter.ai/api/v1";
 const CONNECTION_KEY = "openrouter";
-const getOpenRouterApiKey = async () => ConnectionApp.getApiKey(CONNECTION_KEY);
+const getOpenRouterApiKey = async (connectionKey = CONNECTION_KEY) => ConnectionApp.getApiKey(connectionKey);
 const invalidInput = (reason) => new Error(`OPENROUTER_INVALID_INPUT: ${reason}`);
 const requireObject = (input) => {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw invalidInput("input must be an object");
@@ -85,7 +85,7 @@ const failureMessage = (text, apiKey) => {
   return message.length > 500 ? message.slice(0, 500) : message;
 };
 const responseBody = (response, text) => {
-  if (!text.trim()) return {};
+  if (text === "") return undefined;
   const headers = response.getHeaders ? response.getHeaders() : {};
   const contentType = String((headers && (headers["Content-Type"] || headers["content-type"])) || "").toLowerCase();
   if (contentType.includes("text/event-stream") || (contentType && !contentType.includes("json"))) return text;
@@ -95,8 +95,8 @@ const responseBody = (response, text) => {
     return text;
   }
 };
-const openrouterFetch = async (url, method, payload, contentType, headerFields) => {
-  const apiKey = await getOpenRouterApiKey();
+const openrouterFetch = async (url, method, payload, contentType, headerFields, connectionKey = CONNECTION_KEY) => {
+  const apiKey = await getOpenRouterApiKey(connectionKey);
   const headers = { Accept: headerFields.accept || "application/json" };
   Object.keys(headerFields.extra || {}).forEach((key) => {
     headers[key] = headerFields.extra[key];
@@ -110,8 +110,21 @@ const openrouterFetch = async (url, method, payload, contentType, headerFields) 
   const response = await UrlFetchApp.fetch(url, options);
   const status = response.getResponseCode();
   const text = response.getContentText();
-  if (status < 200 || status >= 300) throw new Error(`OPENROUTER_REQUEST_FAILED: ${status} ${failureMessage(text, apiKey)}`);
+  if (status < 200 || status >= 300) {
+    const failure = new Error(`OPENROUTER_REQUEST_FAILED: ${status} ${failureMessage(text, apiKey)}`);
+    failure.providerCode = providerErrorCode(text);
+    throw failure;
+  }
   return responseBody(response, text);
+};
+const providerErrorCode = (text) => {
+  try {
+    const body = JSON.parse(text);
+    const error = body && body.error;
+    return error && (error.code || error.type) || "";
+  } catch (_error) {
+    return "";
+  }
 };
 const parameterNames = (spec) => {
   const names = new Set();
@@ -176,14 +189,14 @@ const openrouterOperation = async (input, spec) => {
       parts.push({ name, value: body[name] });
     });
     const packed = multipartPayload(parts);
-    return openrouterFetch(url, spec.method, packed.payload, `multipart/form-data; boundary=${packed.boundary}`, headerFields);
+    return openrouterFetch(url, spec.method, packed.payload, `multipart/form-data; boundary=${packed.boundary}`, headerFields, spec.connectionKey || CONNECTION_KEY);
   }
   if (spec.encoding === "form") {
     const body = requestBody(req, spec);
     const pairs = [];
     Object.keys(body).forEach((name) => appendQuery(pairs, { name }, body[name]));
-    return openrouterFetch(url, spec.method, formPayload(pairs), "application/x-www-form-urlencoded", headerFields);
+    return openrouterFetch(url, spec.method, formPayload(pairs), "application/x-www-form-urlencoded", headerFields, spec.connectionKey || CONNECTION_KEY);
   }
-  if (spec.encoding === "json") return openrouterFetch(url, spec.method, JSON.stringify(requestBody(req, spec)), "application/json", headerFields);
-  return openrouterFetch(url, spec.method, undefined, undefined, headerFields);
+  if (spec.encoding === "json") return openrouterFetch(url, spec.method, JSON.stringify(requestBody(req, spec)), "application/json", headerFields, spec.connectionKey || CONNECTION_KEY);
+  return openrouterFetch(url, spec.method, undefined, undefined, headerFields, spec.connectionKey || CONNECTION_KEY);
 };

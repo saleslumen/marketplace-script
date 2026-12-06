@@ -2,7 +2,7 @@
  * @description Update a session. POST /v1/sessions/{id}. status is REQUEST_RELEASE.
  * @param {Object} input
  * @param {string} input.id
- * @param {"REQUEST_RELEASE"} input.status
+ * @param {string} input.status
  * @returns {Object} the Browserbase session
  * @throws {Error} BROWSERBASE_REQUEST_FAILED when input is invalid or Browserbase rejects the request
  */

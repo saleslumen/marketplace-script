@@ -27,6 +27,7 @@
  * @param {string[]} [input.outreachReadiness]
  * @param {number} [input.setupScoreMin]
  * @param {number} [input.setupScoreMax]
+ * @param {boolean} [input.scheduledToday]
  * @returns {Object}
  * @throws {Error} TRULYINBOX_INVALID_INPUT: <reason>
  * @throws {Error} TRULYINBOX_REQUEST_FAILED: <status> <message>
@@ -60,6 +61,7 @@ async function listEmailAccounts(input) {
     outreachReadiness: optionalQueryStrings(req, "outreachReadiness"),
     setupScoreMin: optionalQueryNumber(req, "setupScoreMin"),
     setupScoreMax: optionalQueryNumber(req, "setupScoreMax"),
+    scheduledToday: optionalQueryBoolean(req, "scheduledToday"),
   });
   return trulyinboxRequest("GET", `${workspacePath(workspaceId, "/accounts")}${query}`);
 }

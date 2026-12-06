@@ -1,7 +1,7 @@
 /**
  * @description Get a list of fields. GET /fields. https://docs.apollo.io/reference/get-a-list-of-fields
  * @param {Object} input
- * @param {"system"|"custom"|"crm_synced"} [input.source]
+ * @param {string} [input.source]
  * @returns {Object} Apollo response body.
  * @throws {Error} APOLLO_INVALID_INPUT when source is not system, custom, or crm_synced.
  * @throws {Error} APOLLO_REQUEST_FAILED: <status> <message> when Apollo returns a non-2xx response.

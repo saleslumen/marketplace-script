@@ -16,7 +16,6 @@
       {
         "kind": "API_KEY",
         "key": "aiark",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "AI Ark",
         "helpText": "Paste the AI Ark API key from the API Management Dashboard. The app sends it as the X-TOKEN header."

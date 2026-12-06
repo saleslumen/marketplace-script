@@ -1,5 +1,5 @@
 /**
- * @description Delete an intern secret. DELETE /api/v1/vault/interns/{internId}/secrets/{name}. An empty success body is returned as {}.
+ * @description Delete an intern secret. DELETE /api/v1/vault/interns/{internId}/secrets/{name}. An empty success body returns no value.
  * @param {Object} input
  * @param {string} input.internId
  * @param {string} input.name

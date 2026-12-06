@@ -4,13 +4,13 @@
  * @param {Object} [input.account]
  * @param {string} [input.account.id]
  * @param {string} [input.account.name]
- * @param {"asc"|"desc"} [input.direction]
- * @param {"any"|"all"} [input.match]
+ * @param {string} [input.direction]
+ * @param {string} [input.match]
  * @param {string} [input.name]
- * @param {"name"|"status"|"account.id"|"account.name"|"plan.id"} [input.order]
+ * @param {string} [input.order]
  * @param {number} [input.page]
  * @param {number} [input.per_page]
- * @param {"initializing"|"pending"|"active"|"moved"} [input.status]
+ * @param {string} [input.status]
  * @param {string|string[]} [input.type] Comma-separated zone types, or an array joined as a comma-separated list
  * @returns {Object} Cloudflare response body
  * @throws {Error} CLOUDFLARE_INVALID_INPUT: <reason> when a required input is missing

@@ -1,5 +1,5 @@
 /**
- * @description Global mailbox-domain search. GET /v2/global/mailbox-domain-search.
+ * @description Global mailbox-domain search. GET /v3/global/mailbox-domain-search.
  * @param {Object} input
  * @param {string} [input.contains]
  * @param {number} input.page
@@ -12,5 +12,5 @@ async function searchMailboxesAndDomains(input) {
   const req = inputObject(input);
   requireField(req, "page", "integer");
   requireField(req, "limit", "integer");
-  return zapmailRequest(withQuery("/v2/global/mailbox-domain-search", req, ["contains", "page", "limit"]), "GET");
+  return zapmailRequest(withQuery("/v3/global/mailbox-domain-search", req, ["contains", "page", "limit"]), "GET");
 }

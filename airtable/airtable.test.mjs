@@ -145,6 +145,19 @@ test("record operations encode method, path, query, and body", async () => {
   assert.equal(posted.method, "POST");
   assert.equal(posted.url, "https://api.airtable.com/v0/appOther/T/listRecords");
   assert.equal(JSON.parse(posted.payload).filterByFormula, "x".repeat(16000));
+  await script.api.listRecords({
+    baseId: "appOther",
+    tableIdOrName: "T",
+    filterByFormula: "x".repeat(16000),
+    cellFormat: "string",
+    timeZone: "Europe/London",
+    userLocale: "en-gb",
+  });
+  const postedFormat = script.calls[script.calls.length - 1];
+  assert.equal(postedFormat.url, "https://api.airtable.com/v0/appOther/T/listRecords?timeZone=Europe%2FLondon&userLocale=en-gb");
+  assert.equal(JSON.parse(postedFormat.payload).timeZone, undefined);
+  assert.equal(JSON.parse(postedFormat.payload).userLocale, undefined);
+  assert.equal(JSON.parse(postedFormat.payload).cellFormat, "string");
   await script.api.uploadAttachment({
     baseId: "appOther",
     recordId: "rec1",
@@ -277,6 +290,11 @@ test("getUserInfo calls whoami", async () => {
   assert.equal(JSON.stringify(user), JSON.stringify({ id: "usr1", email: "owner@example.com" }));
   assert.equal(script.calls[0].method, "GET");
   assert.equal(script.calls[0].url, "https://api.airtable.com/v0/meta/whoami");
+});
+
+test("an empty 2xx body returns no value", async () => {
+  const script = loadScript(() => ({ status: 204, body: "" }));
+  assert.equal(await script.api.getUserInfo(), undefined);
 });
 
 test("public functions are the operations table", () => {

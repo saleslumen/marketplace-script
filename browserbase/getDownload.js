@@ -2,7 +2,7 @@
  * @description Get a download. GET /v1/downloads/{id}. Accept application/json returns metadata. Accept application/octet-stream returns the file text.
  * @param {Object} input
  * @param {string} input.id
- * @param {"application/json"|"application/octet-stream"} [input.Accept]
+ * @param {string} [input.Accept]
  * @returns {Object|string} download metadata, or the file body when Accept is application/octet-stream
  * @throws {Error} BROWSERBASE_REQUEST_FAILED when input is invalid or Browserbase rejects the request
  */

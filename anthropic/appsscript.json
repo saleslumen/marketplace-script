@@ -1,0 +1,64 @@
+{
+  "runtime": "nodejs22",
+  "timeZone": "UTC",
+  "dependencies": { "libraries": [], "enabledServices": [] },
+  "exceptionLogging": "STACKDRIVER",
+  "marketplace": {
+    "permissions": { "saleslumenScopes": [], "storage": [], "externalDomains": ["https://api.anthropic.com"] },
+    "connections": [{
+      "kind": "API_KEY",
+      "key": "anthropic",
+      "required": true,
+      "displayLabel": "Anthropic",
+      "helpText": "Paste an Anthropic API key. The app sends it in the x-api-key header."
+    }]
+  },
+  "agentModels": {
+    "agentGenerate": {
+      "configurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "max_tokens": { "type": "integer", "minimum": 1 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+          "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
+          "top_k": { "type": "integer", "minimum": 0, "maximum": 500 },
+          "service_tier": { "type": "string", "enum": ["auto", "standard_only"] },
+          "thinking": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "enabled" },
+                  "budget_tokens": { "type": "integer", "minimum": 1024 },
+                  "display": { "type": "string", "enum": ["summarized", "omitted"] }
+                },
+                "required": ["type", "budget_tokens"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": { "type": { "const": "disabled" } },
+                "required": ["type"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "adaptive" },
+                  "display": { "type": "string", "enum": ["summarized", "omitted"] }
+                },
+                "required": ["type"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": ["max_tokens"],
+        "additionalProperties": false
+      },
+      "connectionKeys": ["anthropic"],
+      "externalRequests": [{ "origin": "https://api.anthropic.com", "method": "POST", "pathPrefix": "/v1/messages" }]
+    }
+  }
+}

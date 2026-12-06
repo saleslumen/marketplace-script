@@ -5,7 +5,7 @@
  * @param {string} input.input.issueId
  * @param {string} input.input.title
  * @param {string} input.input.url
- * @returns {Object} GraphQL data
+ * @returns {Object} GraphQL response body
  * @throws {Error} LINEAR_INVALID_INPUT when input, issueId, title, or url is missing
  * @throws {Error} LINEAR_REQUEST_FAILED: <status> <message> when Linear rejects the request
  */

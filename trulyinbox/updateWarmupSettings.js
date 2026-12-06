@@ -20,7 +20,7 @@
  * @param {string} [input.contentMode]
  * @param {string} [input.customPrompt]
  * @param {Object[]} [input.schedule]
- * @param {number|null} [input.templateCollectionId]
+ * @param {number[]} [input.templateLabelIds]
  * @param {number} [input.templateRatioPercent]
  * @returns {Object}
  * @throws {Error} TRULYINBOX_INVALID_INPUT: <reason>
@@ -48,7 +48,7 @@ async function updateWarmupSettings(input) {
   put(body, "contentMode", readOptional(req, "contentMode", "string"));
   put(body, "customPrompt", readOptional(req, "customPrompt", "string"));
   put(body, "schedule", readTypedArray(req, "schedule", false, "object"));
-  put(body, "templateCollectionId", readNullableNumber(req, "templateCollectionId"));
+  put(body, "templateLabelIds", readTypedArray(req, "templateLabelIds", false, "number"));
   put(body, "templateRatioPercent", readOptional(req, "templateRatioPercent", "number"));
   return trulyinboxRequest("PATCH", workspacePath(workspaceId, `/accounts/${encodeURIComponent(id)}/warmup/settings`), body);
 }

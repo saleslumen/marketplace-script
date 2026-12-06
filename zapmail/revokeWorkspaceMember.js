@@ -1,5 +1,5 @@
 /**
- * @description Revoke User Access. DELETE /v2/workspaces/members.
+ * @description Revoke User Access. DELETE /v3/workspaces/members.
  * @param {Object} input
  * @param {string} input.memberId
  * @param {string} [input.x-workspace-key]
@@ -11,5 +11,5 @@ async function revokeWorkspaceMember(input) {
   const req = inputObject(input);
   requireField(req, "memberId", "string");
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  return zapmailRequest(withQuery("/v2/workspaces/members", req, ["memberId"]), "DELETE", { workspaceKey });
+  return zapmailRequest(withQuery("/v3/workspaces/members", req, ["memberId"]), "DELETE", { workspaceKey });
 }

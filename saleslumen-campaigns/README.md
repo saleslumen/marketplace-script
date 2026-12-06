@@ -25,7 +25,6 @@ Scopes:
 - `campaigns.sequences.write`
 - `campaigns.suppressions.read`
 - `campaigns.suppressions.write`
-- `campaigns.tasks.read`
 
 ## Configuration
 
@@ -65,8 +64,8 @@ This app has no installation settings. Path, query, and body fields are operatio
 | `resumeCampaignPerson` | Resume one campaign person. |
 | `unsubscribeCampaignPerson` | Unsubscribe one campaign person. |
 | `listCampaignPersonActivity` | List person activity in chronological order. |
-| `getCampaignTask` | Get one campaign task. |
-| `streamCampaignTask` | Stream task progress as server-sent events. |
+| `getCampaignOperation` | Get a campaign long-running operation. |
+| `cancelCampaignOperation` | Cancel a campaign long-running operation. |
 | `listSequences` | List sequences in a campaign. |
 | `createSequence` | Create a triggered sequence. |
 | `getSequence` | Get a sequence tree. |

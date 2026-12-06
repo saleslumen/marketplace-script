@@ -78,22 +78,25 @@ test("each method returns the Sheets body and sends one documented request", asy
   assert.equal(script.calls[0].contentType, undefined);
   assert.equal(script.calls[0].url, `${origin}/v4/spreadsheets/abc?ranges=${encoded("A1:B2")}&ranges=${encoded("Sheet 1!C1")}&includeGridData=false&excludeTablesInBandedRanges=true&commentsViewMode=COMMENTS_VIEW_MODE_OMITTED&fields=${encoded("sheets.properties")}`);
   const created = await script.api.spreadsheetsCreate({
-    title: "Ignored",
+    spreadsheetId: "pending-id",
     properties: { title: "Budget" },
     sheets: [{ properties: { title: "Q1" } }],
     namedRanges: [{ name: "Total", range: { sheetId: 0 } }],
     developerMetadata: [{ metadataKey: "source", metadataValue: "import" }],
     dataSources: [{ dataSourceId: "ds1" }],
+    comments: [{ commentId: "c1" }],
   });
   assert.equal(JSON.stringify(created), JSON.stringify(sheetBody));
   assert.equal(script.calls[1].method, "POST");
   assert.equal(script.calls[1].url, `${origin}/v4/spreadsheets`);
   assert.deepEqual(JSON.parse(script.calls[1].payload), {
+    spreadsheetId: "pending-id",
     properties: { title: "Budget" },
     sheets: [{ properties: { title: "Q1" } }],
     namedRanges: [{ name: "Total", range: { sheetId: 0 } }],
     developerMetadata: [{ metadataKey: "source", metadataValue: "import" }],
     dataSources: [{ dataSourceId: "ds1" }],
+    comments: [{ commentId: "c1" }],
   });
   const requests = [{ addSheet: { properties: { title: "Q2" } } }];
   await script.api.spreadsheetsBatchUpdate({
@@ -184,8 +187,8 @@ test("each method returns the Sheets body and sends one documented request", asy
   await script.api.spreadsheetsValuesClear({ spreadsheetId: "abc", range: "A1:B2" });
   assert.equal(script.calls[10].method, "POST");
   assert.equal(script.calls[10].url, `${origin}/v4/spreadsheets/abc/values/${encoded("A1:B2")}:clear`);
-  assert.equal(script.calls[10].payload, "{}");
-  assert.equal(script.calls[10].contentType, "application/json");
+  assert.equal(script.calls[10].payload, undefined);
+  assert.equal(script.calls[10].contentType, undefined);
   const manyRanges = Array.from({ length: 51 }, (_, index) => `A${index + 1}`);
   await script.api.spreadsheetsValuesBatchGet({
     spreadsheetId: "abc",
@@ -289,6 +292,7 @@ test("invalid Sheets input is rejected before the request", async () => {
   await assert.rejects(() => script.api.spreadsheetsValuesUpdate({ spreadsheetId: "abc", range: "A1", valueInputOption: "RAW", values: [1] }), /SHEETS_INVALID_INPUT: values\[0\] must be an array/);
   await assert.rejects(() => script.api.spreadsheetsValuesBatchGet({ spreadsheetId: "abc", ranges: "A1" }), /SHEETS_INVALID_INPUT: ranges must contain at least one string/);
   await assert.rejects(() => script.api.spreadsheetsValuesBatchGetByDataFilter({ spreadsheetId: "abc", dataFilters: [{ a1Range: 1 }] }), /SHEETS_INVALID_INPUT: dataFilters\[0\].a1Range must be a string/);
+  await assert.rejects(() => script.api.spreadsheetsCreate({ title: "Budget" }), /SHEETS_INVALID_INPUT: title is not a Spreadsheet field/);
   assert.equal(script.calls.length, 0);
 });
 

@@ -83,6 +83,11 @@ test("query, search, describe, limits, and versions return the Salesforce body",
   assert.deepEqual(JSON.parse(script.calls[8].payload), { compositeRequest: [{ method: "GET", url: "/services/data/v68.0/limits", referenceId: "limits" }] });
 });
 
+test("Salesforce OAuth requests API access and refresh only", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "appsscript.json"), "utf8"));
+  assert.deepEqual(manifest.marketplace.connections[0].oauthScopes, ["api", "refresh_token"]);
+});
+
 test("sObject, collection, composite, describe, and search calls use documented names", async () => {
   const script = loadScript(respond);
   const created = await script.api.createSObject({ sObject: "Account", Name: "Acme", NumberOfEmployees: 10 });
@@ -91,7 +96,7 @@ test("sObject, collection, composite, describe, and search calls use documented 
   assert.equal(script.calls[0].url, `${api}/sobjects/Account/`);
   assert.deepEqual(JSON.parse(script.calls[0].payload), { Name: "Acme", NumberOfEmployees: 10 });
   const updated = await script.api.updateSObject({ sObject: "Account", id: "001", Name: "Acme", "If-Match": "etag" });
-  same(updated, {});
+  assert.equal(updated, undefined);
   assert.equal(script.calls[1].url, `${api}/sobjects/Account/001/`);
   assert.equal(script.calls[1].method, "PATCH");
   assert.deepEqual(JSON.parse(script.calls[1].payload), { Name: "Acme" });
@@ -101,7 +106,7 @@ test("sObject, collection, composite, describe, and search calls use documented 
   assert.equal(script.calls[2].headers["If-None-Match"], "etag");
   assert.equal(script.calls[2].payload, undefined);
   const deleted = await script.api.deleteSObject({ sObject: "Account", id: "001" });
-  same(deleted, {});
+  assert.equal(deleted, undefined);
   assert.equal(script.calls[3].method, "DELETE");
   const upserted = await script.api.upsertSObject({ sObject: "Account", fieldName: "Ext__c", fieldValue: "11999", Name: "Acme", updateOnly: false });
   same(upserted, { id: "001", success: true, errors: [], created: true });
@@ -109,7 +114,7 @@ test("sObject, collection, composite, describe, and search calls use documented 
   assert.deepEqual(JSON.parse(script.calls[4].payload), { Name: "Acme" });
   await script.api.getSObjectByExternalId({ sObject: "Account", fieldName: "Ext__c", fieldValue: "a/b" });
   assert.equal(script.calls[5].url, `${api}/sobjects/Account/Ext__c/a%2Fb`);
-  same(await script.api.deleteSObjectByExternalId({ sObject: "Account", fieldName: "Ext__c", fieldValue: "11999" }), {});
+  assert.equal(await script.api.deleteSObjectByExternalId({ sObject: "Account", fieldName: "Ext__c", fieldValue: "11999" }), undefined);
   assert.equal(script.calls[6].method, "DELETE");
   assert.equal(script.calls[6].url, `${api}/sobjects/Account/Ext__c/11999`);
   await script.api.getSObjectBasicInformation({ sObject: "Account" });
@@ -134,9 +139,9 @@ test("sObject, collection, composite, describe, and search calls use documented 
   assert.equal(script.calls[13].method, "PATCH");
   await script.api.getSObjectCollection({ sObject: "Account", ids: "001,003", fields: "Id,Name" });
   assert.equal(script.calls[14].url, `${api}/composite/sobjects/Account?ids=001%2C003&fields=Id%2CName`);
-  await script.api.getSObjectCollectionWithBody({ sObject: "Account", recordIds: ["001", "003"], fieldNames: ["Id", "Name"] });
+  await script.api.getSObjectCollectionWithBody({ sObject: "Account", ids: ["001", "003"], fields: ["Id", "Name"] });
   assert.equal(script.calls[15].method, "POST");
-  assert.deepEqual(JSON.parse(script.calls[15].payload), { recordIds: ["001", "003"], fieldNames: ["Id", "Name"] });
+  assert.deepEqual(JSON.parse(script.calls[15].payload), { ids: ["001", "003"], fields: ["Id", "Name"] });
   await script.api.createSObjectTree({ sObjectName: "Account", records: [{ attributes: { type: "Account", referenceId: "ref1" }, Name: "Acme" }] });
   assert.equal(script.calls[16].url, `${api}/composite/tree/Account`);
   await script.api.compositeBatch({ batchRequests: [{ method: "GET", url: "v68.0/limits" }], haltOnError: true });
@@ -178,19 +183,19 @@ test("sObject, collection, composite, describe, and search calls use documented 
   assert.deepEqual(JSON.parse(script.calls[31].payload), postedSearch);
   await script.api.searchScopeOrder();
   assert.equal(script.calls[32].url, `${api}/search/scopeOrder`);
-  await script.api.getSObjectRelationship({ sObject: "Account", id: "001", relationshipName: "Contacts" });
-  assert.equal(script.calls[33].url, `${api}/sobjects/Account/001/Contacts`);
+  await script.api.getSObjectRelationship({ sObject: "Account", id: "001", relationshipName: "Contacts", fields: "Id,Name" });
+  assert.equal(script.calls[33].url, `${api}/sobjects/Account/001/Contacts?fields=Id%2CName`);
   await script.api.updateSObjectRelationship({ sObject: "Account", id: "001", relationshipName: "Owner", Email: "a@b.com" });
   assert.equal(script.calls[34].method, "PATCH");
   assert.equal(script.calls[34].url, `${api}/sobjects/Account/001/Owner`);
   assert.deepEqual(JSON.parse(script.calls[34].payload), { Email: "a@b.com" });
-  same(await script.api.deleteSObjectRelationship({ sObject: "Account", id: "001", relationshipName: "Contacts" }), {});
+  assert.equal(await script.api.deleteSObjectRelationship({ sObject: "Account", id: "001", relationshipName: "Contacts" }), undefined);
   assert.equal(script.calls[35].method, "DELETE");
   assert.equal(script.calls[35].url, `${api}/sobjects/Account/001/Contacts`);
   await script.api.request({ path: "query", query: { q: "SELECT Id FROM Account" } });
   assert.equal(script.calls[36].url, `${api}/query?q=SELECT%20Id%20FROM%20Account`);
   assert.equal(script.calls[36].method, "GET");
-  same(await script.api.request({ path: "/sobjects/Account/001", method: "DELETE" }), {});
+  assert.equal(await script.api.request({ path: "/sobjects/Account/001", method: "DELETE" }), undefined);
   assert.equal(script.calls[37].method, "DELETE");
   await script.api.createSObjectByExternalId({ sObject: "Account", Name: "Acme" });
   assert.equal(script.calls[38].method, "POST");
@@ -208,7 +213,7 @@ test("invalid input, aliases, and configuration do not call Salesforce", async (
   await assert.rejects(() => script.api.composite({ compositeRequest: Array.from({ length: 26 }, () => ({ method: "GET" })), allOrNone: "true" }), /at most 25 compositeRequest/);
   await assert.rejects(() => script.api.createSObjects({ records: [{ Name: "A" }], allOrNone: "false" }), /allOrNone must be a boolean/);
   await assert.rejects(() => script.api.deleteSObjects({ ids: Array.from({ length: 201 }, (_, index) => `00${index}`).join(",") }), /at most 200 ids/);
-  await assert.rejects(() => script.api.getSObjectCollectionWithBody({ sObject: "Account", recordIds: Array.from({ length: 2001 }, () => "001"), fieldNames: ["Id"] }), /at most 2000 recordIds/);
+  await assert.rejects(() => script.api.getSObjectCollectionWithBody({ sObject: "Account", ids: Array.from({ length: 2001 }, () => "001"), fields: ["Id"] }), /at most 2000 ids/);
   await assert.rejects(() => script.api.parameterizedSearch({ q: "Acme", sobjects: [{ name: "Account" }] }), /sobjects must be a string, number, or boolean/);
   await assert.rejects(() => script.api.request({ path: "/MALFORMED" }), /SALESFORCE_REQUEST_FAILED \(400 MALFORMED_QUERY\): unexpected token/);
   assert.equal(script.calls.length, before + 1);

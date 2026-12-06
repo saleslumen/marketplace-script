@@ -2,7 +2,7 @@
  * @description Create a list. POST /labels. https://docs.apollo.io/reference/create-a-list
  * @param {Object} input
  * @param {string} input.name
- * @param {"contacts"|"accounts"} input.modality
+ * @param {string} input.modality
  * @param {boolean} [input.book_of_business]
  * @returns {Object} Apollo response body, including label.
  * @throws {Error} APOLLO_INVALID_INPUT when name or modality is missing, or modality is not contacts or accounts.

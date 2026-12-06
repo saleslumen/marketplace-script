@@ -6,7 +6,7 @@
  * @param {string} input.type
  * @param {string} input.status
  * @param {string} input.due_at
- * @param {"high"|"medium"|"low"} [input.priority]
+ * @param {string} [input.priority]
  * @param {string} [input.title]
  * @param {string} [input.note]
  * @returns {Object} Apollo response body.

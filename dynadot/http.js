@@ -56,7 +56,7 @@ const vendorMessage = (body, text) => {
 };
 const parseResponseText = (text) => {
   const raw = text === undefined || text === null ? "" : String(text).trim();
-  if (!raw) return {};
+  if (!raw) return undefined;
   try {
     return JSON.parse(raw);
   } catch (_error) {

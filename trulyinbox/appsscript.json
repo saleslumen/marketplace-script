@@ -16,7 +16,6 @@
       {
         "kind": "API_KEY",
         "key": "trulyinbox",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "TrulyInbox",
         "helpText": "Paste a TrulyInbox API key from Settings, API keys. The app sends it as Authorization: Bearer."

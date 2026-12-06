@@ -3,7 +3,7 @@
  * @param {Object} input
  * @param {string} input.zone_id
  * @param {boolean} [input.paused]
- * @param {"full"|"partial"|"secondary"|"internal"} [input.type]
+ * @param {string} [input.type]
  * @param {string[]} [input.vanity_name_servers]
  * @returns {Object} Cloudflare response body
  * @throws {Error} CLOUDFLARE_INVALID_INPUT: <reason> when a required input is missing

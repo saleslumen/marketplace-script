@@ -20,7 +20,6 @@
       {
         "kind": "OAUTH",
         "key": "google_sheets",
-        "authorizationMode": "USER",
         "required": true,
         "displayLabel": "Google Sheets",
         "helpText": "Connect the Google account this app uses to read and write spreadsheets.",

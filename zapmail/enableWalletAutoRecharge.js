@@ -1,8 +1,8 @@
 /**
- * @description Enable auto recharge. POST /v2/wallet/enable-auto-recharge.
+ * @description Enable auto recharge. POST /v3/wallet/enable-auto-recharge.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {boolean} input.enable
  * @param {number} input.threshold
  * @param {number} input.minimumRechargeAmount
@@ -17,6 +17,6 @@ async function enableWalletAutoRecharge(input) {
   requireField(req, "enable", "boolean");
   requireField(req, "threshold", "integer");
   requireField(req, "minimumRechargeAmount", "integer");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/wallet/enable-auto-recharge", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/wallet/enable-auto-recharge", "POST", { serviceProvider, workspaceKey, body });
 }

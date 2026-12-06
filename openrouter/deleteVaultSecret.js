@@ -1,5 +1,5 @@
 /**
- * @description Delete a workspace secret. DELETE /api/v1/vault/secrets/{name}. An empty success body is returned as {}.
+ * @description Delete a workspace secret. DELETE /api/v1/vault/secrets/{name}. An empty success body returns no value.
  * @param {Object} input
  * @param {string} input.name
  * @returns {Object} OpenRouter response body

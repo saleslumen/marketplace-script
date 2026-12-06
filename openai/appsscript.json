@@ -1,0 +1,35 @@
+{
+  "runtime": "nodejs22",
+  "timeZone": "UTC",
+  "dependencies": { "libraries": [], "enabledServices": [] },
+  "exceptionLogging": "STACKDRIVER",
+  "marketplace": {
+    "permissions": { "saleslumenScopes": [], "storage": [], "externalDomains": ["https://api.openai.com"] },
+    "connections": [{
+      "kind": "API_KEY", "key": "openai", "required": true,
+      "displayLabel": "OpenAI", "helpText": "Paste an OpenAI API key. The app sends it as a bearer token."
+    }]
+  },
+  "agentModels": {
+    "agentGenerate": {
+      "configurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "max_completion_tokens": { "type": "integer", "minimum": 1 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+          "top_p": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+          "reasoning_effort": { "type": "string", "enum": ["low", "medium", "high"] },
+          "seed": { "type": "integer" },
+          "service_tier": { "type": "string", "enum": ["auto", "default", "flex", "priority"] },
+          "presence_penalty": { "type": "number", "minimum": -2, "maximum": 2 },
+          "frequency_penalty": { "type": "number", "minimum": -2, "maximum": 2 },
+          "user": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "connectionKeys": ["openai"],
+      "externalRequests": [{ "origin": "https://api.openai.com", "method": "POST", "pathPrefix": "/v1/chat/completions" }]
+    }
+  }
+}

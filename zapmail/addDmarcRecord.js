@@ -1,8 +1,8 @@
 /**
- * @description Add DMARC record. POST /v2/domains/dmarc.
+ * @description Add DMARC record. POST /v3/domains/dmarc.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {Array} input.domainIds
  * @param {string} input.email
  * @param {string} input.contains
@@ -21,6 +21,6 @@ async function addDmarcRecord(input) {
   requireField(req, "contains", "string");
   requireField(req, "status", "array");
   requireField(req, "tagIds", "array");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/dmarc", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/dmarc", "POST", { serviceProvider, workspaceKey, body });
 }

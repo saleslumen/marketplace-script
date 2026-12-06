@@ -1,6 +1,6 @@
 # Dynadot
 
-Dynadot REST v2 operations for a Saleslumen Marketplace app. Each catalog command is one function. `http.js` signs every request and returns the Dynadot JSON body unchanged.
+Dynadot REST v2 operations for a Saleslumen Marketplace app. Each catalog command is one function. `http.js` signs every request and returns the Dynadot JSON body unchanged. An empty body returns no value.
 
 The operation list comes from the REST v2 catalog [`apiVersion=2.0.0`](https://www.dynadot.com/domain/api-document?getCommandInfoData=1&apiVersion=2.0.0). The reference page is [Dynadot API](https://www.dynadot.com/domain/api-document). Each command is that page anchored by its command name, for example [`search`](https://www.dynadot.com/domain/api-document#search).
 
@@ -66,6 +66,8 @@ REST calls send the key as `Authorization: Bearer <key>`. They send `X-Request-I
 | `deleteContact` | DELETE | `/restful/v2/contacts/{contact_id}` | `contact_id` |
 | `createCnAudit` | POST | `/restful/v2/contacts/{contact_id}/create_cn_audit` | `contact_id`, `contact_type`, `individual_id_type`, `individual_url`, `individual_license_id` |
 | `getCnAuditStatus` | GET | `/restful/v2/contacts/{contact_id}/get_cn_audit_status` | `contact_id`, `is_gtld` |
+| `getContactKycInfo` | GET | `/restful/v2/contacts/{contact_id}/get_kyc_info` | `contact_id` |
+| `createContactKycRequest` | POST | `/restful/v2/contacts/{contact_id}/create_kyc_request` | `contact_id`, `type` |
 | `getContactAeroSetting` | GET | `/restful/v2/contacts/{contact_id}/get_aero_setting` | `contact_id` |
 | `setContactAeroSetting` | PUT | `/restful/v2/contacts/{contact_id}/set_aero_setting` | `contact_id`, `contact_extension`, `contact_extension.membership_id`, `contact_extension.membership_auth`, `contact_extension.tld` |
 | `getContactCaSetting` | GET | `/restful/v2/contacts/{contact_id}/get_ca_setting` | `contact_id` |
@@ -165,6 +167,7 @@ REST calls send the key as `Authorization: Bearer <key>`. They send `X-Request-I
 | `verifyOtherRegistrarDomain` | POST | `/restful/v2/aftermarket/other_registrar/verify` | `domain_name_list` |
 | `otherRegistrarDomainList` | GET | `/restful/v2/aftermarket/other_registrar/domains` | none |
 | `addOtherRegistrarDomain` | POST | `/restful/v2/aftermarket/other_registrar/domains` | `domain_name_list` |
+| `deleteOtherRegistrarDomain` | DELETE | `/restful/v2/aftermarket/other_registrar/domains/{domain_name}` | `domain_name` |
 | `listingOtherRegistrarDomain` | POST | `/restful/v2/aftermarket/{domain_name}/listing_other_registrar_domain` | `domain_name`, `for_sale_type` |
 | `backorderList` | GET | `/restful/v2/aftermarket/backorders` | none |
 | `getSiteBuilder` | GET | `/restful/v2/sitebuilders/{domain_name}` | `domain_name` |

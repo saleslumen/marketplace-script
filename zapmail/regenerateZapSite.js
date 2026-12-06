@@ -1,9 +1,8 @@
 /**
- * @description Regenerate a Zapsite. POST /v2/zap-sites/{id}/regenerate.
+ * @description Regenerate a Zap Site. POST /v3/zap-sites/{id}/regenerate.
  * @param {Object} input
  * @param {string} input.id
- * @param {string} input.x-workspace-id
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} [input.x-workspace-key]
  * @param {string} input.notes
  * @returns {Object|string} Zapmail response body
  * @throws {Error} ZAPMAIL_INVALID_INPUT: <reason> when a required input is missing or invalid
@@ -12,9 +11,8 @@
 async function regenerateZapSite(input) {
   const req = inputObject(input);
   const id = requiredString(req, "id");
-  const serviceProvider = readServiceProvider(req, true);
-  const workspaceId = readHeader(req, "x-workspace-id", true);
+  const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "notes", "string");
-  const body = omit(req, ["id", "serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest(`/v2/zap-sites/${encodeURIComponent(id)}/regenerate`, "POST", { serviceProvider, workspaceId, body });
+  const body = omit(req, ["id", ...requestMetaKeys()]);
+  return zapmailRequest(`/v3/zap-sites/${encodeURIComponent(id)}/regenerate`, "POST", { workspaceKey, body });
 }

@@ -6,6 +6,21 @@ Saleslumen Apps Script is the source for a Saleslumen Marketplace app.
 
 One directory is one project. The project `README.md` lists operations, configuration, and the connection.
 
+Each project directory may include `icon.svg`, a standalone SVG used as the Marketplace listing icon. After the icon is committed, set `icon_url` on a draft listing revision to a commit-pinned raw GitHub URL:
+
+`https://raw.githubusercontent.com/saleslumen/marketplace-script/<commit>/<app>/icon.svg`
+
+```sh
+sl marketplace listing-revisions update REVISION_ID \
+  --app APP_ID \
+  --listing LISTING_ID \
+  --update-mask icon_url \
+  --etag ETAG \
+  --input - <<'EOF'
+{"revision":{"iconUrl":"https://raw.githubusercontent.com/saleslumen/marketplace-script/<commit>/<app>/icon.svg"}}
+EOF
+```
+
 `appsscript.json` sets `runtime` to `nodejs22` and `timeZone` to `UTC`.
 
 | Field | Content |
@@ -16,9 +31,9 @@ One directory is one project. The project `README.md` lists operations, configur
 | `connections` | OAuth or API key connections. |
 | `configuration.fields` | Values supplied at installation. |
 
-An OAuth connection has `kind` `OAUTH`, `key`, `authorizationMode` (`USER` or `INSTALLATION`), `required`, `displayLabel`, `helpText`, and `oauthScopes`.
+An OAuth connection has `kind` `OAUTH`, `key`, `required`, `displayLabel`, `helpText`, and `oauthScopes`.
 
-An API key connection has `kind` `API_KEY`, `key`, `authorizationMode` (`USER` or `INSTALLATION`), `required`, `displayLabel`, and `helpText`. It does not include `oauthScopes`. Installed code reads the key with `ConnectionApp.getApiKey(connectionKey)`.
+An API key connection has `kind` `API_KEY`, `key`, `required`, `displayLabel`, and `helpText`. It does not include `oauthScopes`. Installed code reads the key with `ConnectionApp.getApiKey(connectionKey)`.
 
 A configuration field has `key`, `type`, and `required`. The types are `string`, `number`, `boolean`, `secret`, and `outbound_origin`.
 

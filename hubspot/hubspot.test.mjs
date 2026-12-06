@@ -55,7 +55,7 @@ test("object endpoints use HubSpot names and return the response body", async ()
   assert.equal(script.calls[3].url, `${origin}/crm/objects/2026-09/contacts/15?idProperty=email`);
   same(JSON.parse(script.calls[3].payload), { properties: { firstname: "Ada" } });
   const archived = await script.api.archiveObject({ objectType: "contacts", objectId: "15" });
-  same(archived, {});
+  assert.equal(archived, undefined);
   assert.equal(script.calls[4].method, "DELETE");
   assert.equal(script.calls[4].payload, undefined);
   await script.api.batchCreateObjects({ objectType: "deals", inputs: [{ properties: { dealname: "A" } }] });
@@ -91,7 +91,7 @@ test("association endpoints use HubSpot names and return the response body", asy
   assert.equal(script.calls[2].payload, undefined);
   assert.equal(script.calls[2].url, `${origin}/crm/objects/2026-09/contacts/15/associations/default/companies/9`);
   const removed = await script.api.removeAssociation({ objectType: "contacts", objectId: "15", toObjectType: "companies", toObjectId: "9" });
-  same(removed, {});
+  assert.equal(removed, undefined);
   assert.equal(script.calls[3].method, "DELETE");
   const inputs = [{ from: { id: "15" }, to: { id: "9" }, types: [{ associationTypeId: 1 }] }];
   await script.api.batchAssociateRecordsLabeled({ fromObjectType: "contacts", toObjectType: "companies", inputs });
@@ -121,7 +121,7 @@ test("association endpoints use HubSpot names and return the response body", asy
   assert.equal(script.calls[12].method, "PUT");
   same(JSON.parse(script.calls[12].payload), { associationTypeId: 36, label: "Buyer", inverseLabel: "Buyer For" });
   const deleted = await script.api.deleteAssociationLabel({ fromObjectType: "contacts", toObjectType: "companies", associationTypeId: 36 });
-  same(deleted, {});
+  assert.equal(deleted, undefined);
   assert.equal(script.calls[13].url, `${origin}/crm/associations/2026-09/contacts/companies/labels/36`);
   await script.api.batchCreateLabels({ fromObjectType: "contacts", toObjectType: "companies", inputs: [{ maxToObjectIds: 1, typeId: 36 }] });
   assert.equal(script.calls[14].url, `${origin}/crm/associations/2026-09/definitions/configurations/contacts/companies/batch/create`);
@@ -150,7 +150,7 @@ test("property endpoints use HubSpot names and return the response body", async 
   assert.equal(script.calls[3].url, `${origin}/crm/properties/2026-09/contacts/nickname`);
   same(JSON.parse(script.calls[3].payload), { label: "Nick" });
   const archived = await script.api.archiveProperty({ objectType: "contacts", propertyName: "nickname" });
-  same(archived, {});
+  assert.equal(archived, undefined);
   await script.api.batchCreateProperties({ objectType: "contacts", inputs: [{ groupName: "contactinformation", label: "Nickname", name: "nickname", type: "string", fieldType: "text" }] });
   assert.equal(script.calls[5].url, `${origin}/crm/properties/2026-09/contacts/batch/create`);
   await script.api.batchReadProperties({ objectType: "contacts", locale: "en", archived: true, inputs: [{ name: "email" }] });
@@ -168,7 +168,7 @@ test("property endpoints use HubSpot names and return the response body", async 
   assert.equal(script.calls[11].method, "PATCH");
   same(JSON.parse(script.calls[11].payload), { label: "Custom fields", displayOrder: 3 });
   const group = await script.api.archivePropertyGroup({ objectType: "contacts", groupName: "custom" });
-  same(group, {});
+  assert.equal(group, undefined);
   assert.equal(script.calls.length, 13);
 });
 
@@ -199,8 +199,8 @@ test("account details and request return HubSpot bodies", async () => {
   await assert.rejects(() => script.api.request({ path: "https://example.com/crm" }), /HUBSPOT_INVALID_INPUT: absolute URLs must stay on https:\/\/api.hubapi.com/);
   assert.equal(script.calls.length, 3);
   const empty = loadScript(() => ({ status: 204, body: "" }));
-  same(await empty.api.request({ path: "/crm/owners/2026-09", method: "GET" }), {});
-  same(await empty.api.archiveObject({ objectType: "contacts", objectId: "15" }), {});
+  assert.equal(await empty.api.request({ path: "/crm/owners/2026-09", method: "GET" }), undefined);
+  assert.equal(await empty.api.archiveObject({ objectType: "contacts", objectId: "15" }), undefined);
 });
 
 test("a non-JSON success body is the response text", async () => {
@@ -234,7 +234,7 @@ test("pipelines, owners, schemas, imports, exports, and property validations use
   assert.equal(script.calls[7].url, `${origin}/crm/pipelines/2026-09/deals/default?validateDealStageUsagesBeforeDelete=false`);
   same(JSON.parse(script.calls[7].payload), { displayOrder: 1, label: "Sales", stages: [] });
   const removed = await script.api.deletePipeline({ objectType: "deals", pipelineId: "default" });
-  same(removed, {});
+  assert.equal(removed, undefined);
   assert.equal(script.calls[8].method, "DELETE");
   await script.api.createPipelineStage({ objectType: "deals", pipelineId: "default", displayOrder: 2, label: "Won", metadata: { probability: "1.0" } });
   assert.equal(script.calls[9].url, `${origin}/crm/pipelines/2026-09/deals/default/stages`);
@@ -258,10 +258,10 @@ test("pipelines, owners, schemas, imports, exports, and property validations use
   await script.api.updateSchema({ objectType: "2-123", clearDescription: false, labels: { singular: "Auto", plural: "Autos" } });
   same(JSON.parse(script.calls[17].payload), { clearDescription: false, labels: { singular: "Auto", plural: "Autos" } });
   const deleted = await script.api.deleteSchema({ objectType: "2-123", archived: true });
-  same(deleted, {});
+  assert.equal(deleted, undefined);
   assert.equal(script.calls[18].url, `${origin}/crm-object-schemas/2026-09/schemas/2-123?archived=true`);
-  await script.api.batchReadSchemas({ includeAssociationDefinitions: true, includeAuditMetadata: false, includePropertyDefinitions: true, inputs: [{ objectType: "2-123" }] });
-  same(JSON.parse(script.calls[19].payload), { includeAssociationDefinitions: true, includeAuditMetadata: false, includePropertyDefinitions: true, inputs: [{ objectType: "2-123" }] });
+  await script.api.batchReadSchemas({ includeAssociationDefinitions: true, includeAuditMetadata: false, includePropertyDefinitions: true, inputs: ["2-123"] });
+  same(JSON.parse(script.calls[19].payload), { includeAssociationDefinitions: true, includeAuditMetadata: false, includePropertyDefinitions: true, inputs: ["2-123"] });
   await script.api.startImport({ files: "email\na@b.com\n", importRequest: "{\"name\":\"People\"}" });
   assert.equal(script.calls[20].method, "POST");
   assert.equal(script.calls[20].url, `${origin}/crm/imports/2026-09`);
@@ -301,4 +301,5 @@ test("pipelines, owners, schemas, imports, exports, and property validations use
   await assert.rejects(() => script.api.createPipeline({ objectType: "deals", label: "Sales", stages: [] }), /HUBSPOT_INVALID_INPUT: displayOrder is required/);
   await assert.rejects(() => script.api.startImport({ importRequest: "{}" }), /HUBSPOT_INVALID_INPUT: files is required/);
   await assert.rejects(() => script.api.batchReadSchemas({ includeAssociationDefinitions: true, includeAuditMetadata: false, includePropertyDefinitions: true, inputs: [] }), /HUBSPOT_INVALID_INPUT: inputs is required/);
+  await assert.rejects(() => script.api.batchReadSchemas({ includeAssociationDefinitions: true, includeAuditMetadata: false, includePropertyDefinitions: true, inputs: [{ objectType: "2-123" }] }), /HUBSPOT_INVALID_INPUT: inputs\[0\] is required/);
 });

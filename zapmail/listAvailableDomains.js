@@ -1,8 +1,8 @@
 /**
- * @description Get available domains for registration. POST /v2/domains/available.
+ * @description Get available domains for registration. POST /v3/domains/available.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} [input.serviceProvider]
+ * @param {string} [input.serviceProvider]
  * @param {string} input.domainName
  * @param {Array} [input.tlds]
  * @param {number} [input.years]
@@ -15,6 +15,6 @@ async function listAvailableDomains(input) {
   const serviceProvider = readServiceProvider(req, false);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
   requireField(req, "domainName", "string");
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/domains/available", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/domains/available", "POST", { serviceProvider, workspaceKey, body });
 }

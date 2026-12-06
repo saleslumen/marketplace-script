@@ -1,8 +1,8 @@
 /**
- * @description Purchase DNS Shield. POST /v2/dns-shield/purchase.
+ * @description Purchase DNS Shield. POST /v3/dns-shield/purchase.
  * @param {Object} input
  * @param {string} [input.x-workspace-key]
- * @param {"GOOGLE"|"MICROSOFT"} input.serviceProvider
+ * @param {string} input.serviceProvider
  * @param {*} [input.planType]
  * @param {*} [input.planName]
  * @param {*} [input.quantity]
@@ -16,6 +16,6 @@ async function purchaseDnsShield(input) {
   const req = inputObject(input);
   const serviceProvider = readServiceProvider(req, true);
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  const body = omit(req, ["serviceProvider", "x-workspace-key", "x-workspace-id"]);
-  return zapmailRequest("/v2/dns-shield/purchase", "POST", { serviceProvider, workspaceKey, body });
+  const body = omit(req, ["serviceProvider", "x-workspace-key"]);
+  return zapmailRequest("/v3/dns-shield/purchase", "POST", { serviceProvider, workspaceKey, body });
 }

@@ -2,7 +2,7 @@
  * @description Delete an extension. DELETE /v1/extensions/{id}.
  * @param {Object} input
  * @param {string} input.id
- * @returns {null} when Browserbase returns an empty body
+ * @returns {undefined} when Browserbase returns an empty body
  * @throws {Error} BROWSERBASE_REQUEST_FAILED when id is missing or Browserbase rejects the request
  */
 async function deleteExtension(input) {

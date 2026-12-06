@@ -1,5 +1,5 @@
 /**
- * @description List all invitations. GET /v2/workspaces/invitations.
+ * @description List all invitations. GET /v3/workspaces/invitations.
  * @param {Object} input
  * @param {string} input.limit
  * @param {string} input.page
@@ -15,5 +15,5 @@ async function listWorkspaceInvitations(input) {
   requireField(req, "page", "string");
   requireField(req, "status", "string");
   const workspaceKey = readHeader(req, "x-workspace-key", false);
-  return zapmailRequest(withQuery("/v2/workspaces/invitations", req, ["limit", "page", "status"]), "GET", { workspaceKey });
+  return zapmailRequest(withQuery("/v3/workspaces/invitations", req, ["limit", "page", "status"]), "GET", { workspaceKey });
 }
