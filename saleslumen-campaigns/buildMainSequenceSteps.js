@@ -1,6 +1,6 @@
 /**
  * @description Build Campaigns Main sequence steps from one OpenRouter chatCompletions response.
- * @param {{ completion: object, sequence_structure: Array<{ delay_seconds: number, enabled?: boolean }> }} input
+ * @param {{ completion: object, sequence_structure: Array<{ delay_seconds: number, enabled: boolean }> }} input
  * @returns {{ steps: object[] }}
  */
 function buildMainSequenceSteps(input) {
