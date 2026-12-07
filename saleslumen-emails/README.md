@@ -27,7 +27,7 @@ Scopes:
 - `emails.threads.read`
 - `emails.threads.write`
 - `emails.tools.execute`
-- `emails.tools.read`
+- `emails.operations.read`
 
 ## Configuration
 
@@ -77,9 +77,14 @@ This app has no installation settings. Path, query, and body fields are operatio
 | `updateDraft` | Replace a draft. |
 | `sendDraft` | Send a draft. |
 | `deleteDraft` | Permanently delete a draft. |
-| `findEmails` | Discover an email for a person at a domain. |
+| `findEmails` | Start email discovery for a person at a domain. Body: `domain`, `name`, `request_id`. Returns the raw Emails Discover Operation. |
+| `getDiscoverOperation` | Read discover status by `operation_id` (the UUID from `findEmails` `name`, `operations/{uuid}`). Returns the same Operation shape; read-only, does not create work. |
 | `verifyEmails` | Verify email addresses. |
 | `verifyImap` | Test an IMAP connection. |
 | `verifySmtp` | Test an SMTP connection. |
 
 The JSDoc on each function is the parameter and error contract.
+
+### Discover long-running operations
+
+`findEmails` and `getDiscoverOperation` are thin wrappers around `Emails.findEmails` and `Emails.getDiscoverOperation` (contract: Emails Discover `POST /v1/tools:discover` and `GET /v1/operations/{operation_id}`). Call `findEmails` with `domain`, `name`, and `request_id` in `input.body`. Reuse the same `request_id` with the same normalized `domain` and `name` when you retry a start to get the same operation. The platform returns the Operation unchanged: pending work has `done: false` and a `name` of `operations/{uuid}`; finished work has `done: true` with either `response` (status `success` or `not_found`) or `error`. This app does not poll or transform the payload. Call `getDiscoverOperation` with `operation_id` set to the UUID from `name` when you need updated status.

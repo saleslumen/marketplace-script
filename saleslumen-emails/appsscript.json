@@ -30,7 +30,7 @@
         "emails.threads.read",
         "emails.threads.write",
         "emails.tools.execute",
-        "emails.tools.read"
+        "emails.operations.read"
       ],
       "storage": [],
       "externalDomains": []
