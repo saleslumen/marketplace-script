@@ -1,0 +1,25 @@
+{
+  "runtime": "nodejs22",
+  "timeZone": "UTC",
+  "dependencies": {
+    "libraries": [],
+    "enabledServices": []
+  },
+  "exceptionLogging": "STACKDRIVER",
+  "marketplace": {
+    "permissions": {
+      "saleslumenScopes": [],
+      "storage": [],
+      "externalDomains": ["https://api.search.brave.com"]
+    },
+    "connections": [
+      {
+        "kind": "API_KEY",
+        "key": "brave",
+        "required": true,
+        "displayLabel": "Brave Search",
+        "helpText": "Paste the Brave Search API subscription token. The app sends it as the X-Subscription-Token header."
+      }
+    ]
+  }
+}
